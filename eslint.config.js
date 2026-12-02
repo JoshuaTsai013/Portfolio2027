@@ -18,6 +18,14 @@ export default tseslint.config(
     },
   },
   {
+    files: [".claude/tools/**/*.cjs"],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: globals.node,
+    },
+  },
+  {
     files: ["tools/**/*.mjs", "*.config.{js,ts}"],
     extends: [js.configs.recommended],
     languageOptions: {

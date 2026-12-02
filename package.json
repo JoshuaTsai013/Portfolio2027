@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "check:prerender": "node tools/check-prerender.mjs",
     "check": "npm run typecheck && npm run lint && npm run build && npm run check:prerender",
-    "prepare": "node tools/install-hooks.mjs"
+    "prepare": "node tools/install-hooks.mjs",
+    "board": "node .claude/tools/board.cjs"
   },
   "dependencies": {
     "react": "^19.3.1",

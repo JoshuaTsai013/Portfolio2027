@@ -9,9 +9,12 @@ Claude's memory (marked `mem:`). This file is public: write accordingly.
 - "In progress" holds at most 3 items. Finish one before adding a fourth.
 - On every release tag: clear "Done" and sort the Inbox into the sections below.
 
-**Tags:** `[look]` needs you to look in a browser/phone · `[hands]` needs you to act
-in an external dashboard · `[live]` affects the production site · `[ask]` ask
-before starting
+**Tags:** `[look]` needs you to look in a browser/phone · `[do]` needs you to act
+outside the repo (dashboards, accounts) · `[live]` affects the production site ·
+`[ask]` ask before starting
+
+**Board:** `npm run board` shows this file as a kanban at http://127.0.0.1:4747 and
+edits it in place.
 
 ---
 
@@ -29,10 +32,9 @@ before starting
 
 -
 
-### Hands-on outside the repo
+### Do outside the repo
 
-- [hands] Create the GitHub repo (public); turn on secret scanning and push protection
-- [hands] Cloudflare Pages: connect the repo; production branch `production`; build `npm run build`; output `build/client`
+- [do] Cloudflare Pages: connect the repo once the first prototype page exists; production branch `production`; build `npm run build`; output `build/client`
 
 ### Might already be done (check, delete if so)
 
@@ -44,8 +46,7 @@ before starting
 
 ## Next batch (planned, your pick)
 
-- [ask] URL scheme for the two languages (e.g. `/en/…` and `/zh-tw/…`, which is the default at `/`)
-- i18n setup: react-i18next + paired MDX, plus a check that both languages have the same keys and pages
+- i18n setup per the URL scheme in CLAUDE.md: `/en/` + `/zh-tw/` routes, `/` 302 → `/zh-tw/`, hreflang, language banner; react-i18next + paired MDX, plus a check that both languages have the same keys and pages
 - Asset pipeline: gltf-transform (Meshopt + KTX2) reading source assets via `tools/local.config.json`
 - Size-budget check per model, texture and JS chunk, added to `npm run check`
 - Install the 3D and animation stack when the first 3D page starts
@@ -55,9 +56,11 @@ before starting
 - **Data:** git-log reader (whitelisted fields only, no emails or names); weapon-data JSON schema + validator
 - **Video:** ffmpeg H.264 + AV1 encode script
 - **Phase 3:** @react-three/rapier, @react-three/xr
-- **Tooling:** local kanban board for this file (only when the VS Code preview gets crowded)
 
 ## Done (cleared on each release tag)
 
+- 12-03　Ported the backlog board from the game project (`npm run board`), English UI, tags `[look] [do] [live] [ask]`
+- 12-03　Decided the URL scheme: both languages prefixed, `/` defaults to Traditional Chinese
+- 12-03　GitHub repo created (public), first push; Secret Protection and push protection on
 - 12-03　Commit author email set to GitHub noreply; pre-commit hook enforces it; GitHub "Keep my email addresses private" on
 - 12-03　Project scaffold: React Router 8 static prerender, lint, `npm run check`, pre-commit hook, CLAUDE.md, licenses

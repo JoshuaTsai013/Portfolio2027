@@ -29,6 +29,7 @@ project.
 | **All checks** | `npm run check` | typecheck + lint + build + prerender check. Required by N3 |
 | Preview build | `npm run preview` | Serves `build/client` |
 | Install git hook | `npm install` | `prepare` sets `core.hooksPath .githooks` |
+| Backlog board | `npm run board` | Kanban of BACKLOG.md at http://127.0.0.1:4747; edits the file in place. Test against a copy with `--file <copy>` |
 | Deploy | **Never.** | The user pushes `production` (N2) |
 
 ## Rules (N1–N9)
@@ -86,6 +87,13 @@ These break silently and surface later.
 
 - **URLs are public identity.** Routes, slugs and the language prefix are linked from
   outside and indexed; changing one needs a redirect (`_redirects`).
+- **URL scheme (decided 2026-12-03).** Every content page has a language prefix:
+  `/en/...` and `/zh-tw/...`, with the same English slug in both (no Chinese slugs).
+  `/` has no content: `_redirects` sends it to the default language with a **302**
+  (currently `/zh-tw/`). It is 302, not 301, so the default stays a one-line change:
+  browsers cache 301s. No automatic redirect by browser language; offer a "switch
+  language" banner instead. `<html lang>` is `en` / `zh-Hant-TW`; every page links its
+  counterpart with `hreflang`, plus `x-default` pointing at `/`.
 - **Both languages stay paired.** Every translation key and every MDX page exists in
   English and Traditional Chinese.
 - **The weapon-data JSON shape is a contract** between the Unity exporter (game repo)

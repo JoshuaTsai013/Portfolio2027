@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev board</title>
+<!-- Served by .claude/tools/board.cjs. Everything shown is parsed from BACKLOG.md and git; every
+     edit is a small operation the server applies to BACKLOG.md itself (see board.js's header). -->
+<style>
+:root {
+  --bg: #15130f; --panel: #1d1a15; --card: #25211b; --card-hover: #2c2720;
+  --line: #3a342b; --text: #ece4d6; --muted: #a39887; --faint: #6f665a;
+  --accent: #e3a43b; --accent-soft: rgba(227,164,59,.14); --danger: #e06a5a;
+  --t-test: #6fa8dc; --t-hand: #e3a43b; --t-net: #b48ce0; --t-ask: #5fbfa8; --t-other: #a39887;
+  --shadow: 0 1px 0 rgba(0,0,0,.35);
+  --font: "Segoe UI", "Microsoft JhengHei UI", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f0e8; --panel: #ebe5da; --card: #fffdf8; --card-hover: #fff7e8;
+    --line: #d8cfbf; --text: #2a241b; --muted: #6d6252; --faint: #9a8f7e;
+    --accent: #b8741a; --accent-soft: rgba(184,116,26,.12); --danger: #c0442f;
+    --t-test: #2f6ea8; --t-hand: #b8741a; --t-net: #7b4fb0; --t-ask: #23806b; --t-other: #6d6252;
+    --shadow: 0 1px 2px rgba(60,40,10,.08);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 var(--font); }
+/* The page is one screen tall: header and toolbar on top, board and record share the rest,
+   and every list scrolls inside itself, so the record column never runs off the bottom. */
+body { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+/* Scrollbars stay out of sight; vertical ones show thin while the pointer is over the list. */
+.board { scrollbar-width: none; }
+.board::-webkit-scrollbar { display: none; }
+.col-body, .log, .timeline, .drawer-body { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.col-body:hover, .log:hover, .timeline:hover, .drawer-body:hover { scrollbar-color: var(--line) transparent; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+header { padding: 18px 20px 10px; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: baseline; }
+header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .02em; }
+header h1 span { color: var(--accent); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; }
+.stats b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats .warn b { color: var(--accent); }
+.live { margin-left: auto; font-size: 12px; color: var(--faint); }
+.live.err { color: var(--danger); }
+
+.toolbar { padding: 4px 20px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 11px;
+  cursor: pointer; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.chip:hover { border-color: var(--faint); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.chip .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.search { flex: 1 1 180px; max-width: 320px; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  border-radius: 8px; padding: 5px 10px; font: inherit; }
+.search:focus { outline: none; border-color: var(--accent); }
+details.howto { padding: 0 20px 10px; color: var(--muted); font-size: 13px; }
+details.howto summary { cursor: pointer; width: fit-content; }
+details.howto p { margin: 4px 0; }
+
+.layout { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+.board-wrap { position: relative; min-width: 0; min-height: 0; }
+.board { display: flex; gap: 12px; padding: 0 12px 18px 20px; overflow-x: auto; overflow-y: hidden; align-items: flex-start;
+  height: 100%; }
+.col { flex: 0 0 300px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex;
+  flex-direction: column; max-height: 100%; }
+.scroll-btns { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 5; }
+.scroll-btns[hidden] { display: none; }
+.scroll-btns button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+  color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  display: grid; place-items: center; }
+.scroll-btns button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.scroll-btns button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.col.wide { flex-basis: 360px; }
+.col-head { padding: 11px 13px 8px; border-bottom: 1px solid var(--line); }
+.col-head h2 { margin: 0; font-size: 15px; font-weight: 650; display: flex; gap: 8px; align-items: center; }
+.col-head h2 .n { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums;
+  background: var(--card); border-radius: 999px; padding: 0 8px; }
+.col-head h2 .n.over { background: var(--danger); color: var(--bg); }
+.col-head .sub { color: var(--faint); font-size: 12px; margin-top: 2px; }
+.col-head.doing h2 { color: var(--accent); }
+.col-body { padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; }
+.group { display: flex; flex-direction: column; gap: 6px; border-radius: 9px; }
+.group-name { font-size: 12px; color: var(--muted); padding: 8px 4px 2px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.group:first-child .group-name { padding-top: 2px; }
+.add-btn { border: none; background: transparent; color: var(--faint); cursor: pointer; font-size: 16px; line-height: 1;
+  padding: 0 5px; border-radius: 5px; visibility: hidden; }
+.group-name .add-btn { margin-left: auto; }
+.group:hover .add-btn, .col-head:hover .add-btn, .add-btn:focus-visible { visibility: visible; }
+.add-btn:hover { color: var(--accent); background: var(--accent-soft); }
+.empty { color: var(--faint); font-size: 13px; padding: 10px 6px; text-align: center; }
+
+.card { position: relative; background: var(--card); border: 1px solid transparent; border-radius: 9px; padding: 8px 10px; box-shadow: var(--shadow); }
+.card:hover { background: var(--card-hover); border-color: var(--line); }
+.card[draggable="true"] { cursor: grab; }
+.card.dragging { opacity: .35; }
+.card .tags { display: flex; gap: 4px; margin-bottom: 4px; }
+.tag { font-size: 11px; font-weight: 650; padding: 0 6px; border-radius: 4px; line-height: 18px;
+  color: var(--bg); background: var(--t-other); }
+.tag.t-test { background: var(--t-test); } .tag.t-hand { background: var(--t-hand); }
+.tag.t-net { background: var(--t-net); } .tag.t-ask { background: var(--t-ask); }
+.card .text { overflow-wrap: anywhere; }
+.card strong { font-weight: 650; }
+.acts { position: absolute; top: 6px; right: 6px; display: none; gap: 4px; }
+.card:hover .acts, .card:focus-within .acts { display: flex; }
+.acts button { width: 26px; height: 24px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel);
+  cursor: pointer; font-size: 13px; line-height: 1; display: grid; place-items: center; color: var(--muted); }
+.acts button:hover { color: var(--accent); border-color: var(--accent); }
+.acts button[data-act="done"]:hover { color: var(--t-ask); border-color: var(--t-ask); }
+.refs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ref, .hash, .inline-ref { border: 1px solid var(--line); background: transparent; border-radius: 5px; cursor: pointer;
+  font-size: 12px; padding: 0 6px; color: var(--muted); }
+.ref:hover, .hash:hover, .inline-ref:hover { color: var(--accent); border-color: var(--accent); }
+.ref.dead { cursor: default; opacity: .55; }
+.hash { font-family: var(--mono); font-size: 12px; padding: 0 4px; }
+.inline-ref { padding: 0 4px; font-size: 13px; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--accent-soft); border-radius: 4px; padding: 0 4px; }
+mark { background: var(--accent-soft); color: inherit; border-radius: 3px; }
+
+/* Writing */
+.quick, .add-input { width: 100%; background: var(--card); border: 1px dashed var(--line); border-radius: 9px;
+  padding: 8px 10px; color: var(--text); font: inherit; }
+.quick::placeholder, .add-input::placeholder { color: var(--faint); }
+.quick:focus, .add-input:focus { outline: none; border-style: solid; border-color: var(--accent); }
+.editor { border-color: var(--accent); background: var(--card-hover); cursor: default; }
+.editor textarea { width: 100%; min-height: 76px; resize: vertical; background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: 13.5px/1.5 var(--font); }
+.editor textarea:focus { outline: none; border-color: var(--accent); }
+.edit-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.edit-row select { flex: 1 1 150px; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 7px; padding: 3px 6px; font: inherit; font-size: 12.5px; }
+.edit-row button { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 2px 10px; cursor: pointer; font-size: 13px; }
+.edit-row .primary { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.edit-row .danger:hover, .edit-row .danger.confirm { border-color: var(--danger); color: var(--danger); }
+.edit-hint { font-size: 11.5px; color: var(--faint); margin-top: 6px; line-height: 1.5; }
+body.is-dragging .group { min-height: 34px; }
+body.is-dragging .col-body .group.drop-target { background: var(--accent-soft); }
+.drop-line { height: 3px; border-radius: 2px; background: var(--accent); margin: -1px 2px; flex: none; }
+#toast { position: fixed; left: 20px; bottom: 20px; z-index: 20; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 12px; display: flex; gap: 12px; align-items: center; font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.4); transform: translateY(160%); transition: transform .18s ease; max-width: calc(100vw - 40px); }
+#toast.show { transform: none; }
+#toast.err { border-color: var(--danger); }
+#toast button { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 7px;
+  padding: 1px 10px; cursor: pointer; flex: none; }
+#toast button[hidden] { display: none; }
+
+aside { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 18px 8px; overflow: hidden; }
+aside section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; display: flex;
+  flex-direction: column; min-height: 0; }
+/* Tags take what they need (capped); the two commit lists split the rest and scroll inside. */
+aside section.tags-box { flex: 0 1 auto; max-height: 34%; }
+aside section.grow { flex: 1 1 0; min-height: 120px; }
+aside section.grow .log, aside section.tags-box .timeline { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; }
+aside h3 { margin: 0; padding: 10px 13px 8px; font-size: 14px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; }
+aside h3 .n { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12px; }
+.log { list-style: none; margin: 0; padding: 6px 0; max-height: 340px; overflow-y: auto; }
+.log li:hover, .timeline li:hover { background: var(--accent-soft); }
+.log li, .timeline li { cursor: pointer; }
+.log li { padding: 4px 13px; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 12.5px; }
+.log li .when { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px; grid-column: 2; }
+.log li .what { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
+.log li .hash { grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
+.timeline { list-style: none; margin: 0; padding: 8px 13px 10px; }
+.timeline li { position: relative; padding: 0 0 10px 18px; font-size: 13px; }
+.timeline li::before { content: ""; position: absolute; left: 3px; top: 6px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--line); }
+.timeline li:first-child::before { background: var(--accent); }
+.timeline li::after { content: ""; position: absolute; left: 6.5px; top: 16px; bottom: -2px; width: 1px; background: var(--line); }
+.timeline li:last-child::after { display: none; }
+.timeline .when { color: var(--faint); font-size: 12px; margin-left: 6px; }
+
+.drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 10; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); background: var(--bg);
+  border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .18s ease; z-index: 11;
+  display: flex; flex-direction: column; }
+.drawer.open { transform: none; }
+.drawer-bg.open { display: block; }
+.drawer-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; }
+.drawer-head .title { font-weight: 650; overflow-wrap: anywhere; }
+.drawer-head .kind { color: var(--muted); font-size: 12px; }
+.drawer-head button { margin-left: auto; border: 1px solid var(--line); background: var(--panel); border-radius: 7px;
+  padding: 2px 10px; cursor: pointer; }
+.drawer-body { padding: 6px 20px 30px; overflow-y: auto; }
+.drawer-body pre { white-space: pre-wrap; font: 12.5px/1.5 var(--mono); }
+.md h1, .md h2, .md h3, .md h4 { margin: 18px 0 6px; line-height: 1.3; }
+.md h1 { font-size: 19px; } .md h2 { font-size: 16px; } .md h3, .md h4 { font-size: 14px; }
+.md p { margin: 6px 0; } .md ul { margin: 4px 0; padding-left: 20px; } .md li { margin: 2px 0; }
+.md blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid var(--accent); color: var(--muted); }
+.md table { border-collapse: collapse; margin: 8px 0; font-size: 13px; display: block; overflow-x: auto; }
+.md td, .md th { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.md .desc { color: var(--muted); border-bottom: 1px solid var(--line); padding: 8px 0 10px; margin-bottom: 6px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.tabs button { border: none; background: transparent; border-radius: 7px; padding: 3px 14px; cursor: pointer; color: var(--muted); font-size: 13.5px; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); font-weight: 650; }
+
+/* Systems */
+.st { font-size: 11px; font-weight: 650; padding: 0 7px; border-radius: 4px; line-height: 18px; color: var(--bg); background: var(--t-other); white-space: nowrap; }
+.st-play { background: var(--t-ask); } .st-doing { background: var(--accent); } .st-plan { background: var(--t-test); } .st-hold { background: var(--faint); }
+.sys-card { cursor: pointer; }
+.sys-card .head { display: flex; gap: 8px; align-items: baseline; margin-bottom: 3px; }
+.sys-card .head b { font-weight: 650; font-size: 14.5px; }
+.sys-card .head .st { margin-left: auto; }
+.sys-card .sum { color: var(--muted); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sys-card .since { color: var(--faint); font-size: 11.5px; margin-top: 5px; }
+
+/* Milestones */
+.board.ms-view { display: block; overflow-y: auto; overflow-x: hidden; }
+.ms-list { max-width: 920px; list-style: none; margin: 0; padding: 0 0 30px; position: relative; }
+.ms-list::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 30px; width: 2px; background: var(--line); }
+.ms { position: relative; padding-left: 34px; margin-bottom: 14px; }
+.ms::before { content: ""; position: absolute; left: 3px; top: 16px; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 2px solid var(--line); }
+.ms.tagged::before { border-color: var(--accent); }
+.ms.open::before { background: var(--accent); border-color: var(--accent); }
+.ms-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.ms.open .ms-card { border-color: var(--accent); }
+.ms-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.ms-head .name { font-weight: 650; font-size: 15px; }
+.ms-head .meta { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ms-theme { font-size: 16px; font-weight: 650; margin: 4px 0 6px; color: var(--accent); }
+.ms-card ul { margin: 0; padding-left: 18px; }
+.ms-card li { margin: 3px 0; }
+.ms-card .note { color: var(--muted); font-size: 13px; margin: 4px 0; }
+.ms-intro { color: var(--muted); font-size: 13px; max-width: 920px; margin: 0 0 14px; }
+.ms-intro p { margin: 2px 0; }
+.sys-link { border: none; background: transparent; padding: 0; cursor: pointer; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-soft); }
+.sys-link:hover { text-decoration-color: var(--accent); }
+
+/* Drawer extras */
+.drawer-head .back { margin-left: 0; }
+.drawer-head .back[hidden] { display: none; }
+.sys-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.sys-meta .rel { display: flex; flex-wrap: wrap; gap: 4px; }
+
+@media (max-width: 900px) {
+  .tabs { order: 3; width: 100%; }
+  .ms-list::before { left: 7px; }
+  body { height: auto; overflow: visible; display: block; }
+  .layout { display: block; }
+  .scroll-btns { display: none; }
+  aside { padding: 0 16px 24px; overflow: visible; }
+  aside section.tags-box, aside section.grow { max-height: none; flex: none; }
+  aside section.grow .log { max-height: 340px; }
+  .board { flex-direction: column; padding: 0 16px 16px; overflow: visible; height: auto; }
+  .col, .col.wide { flex-basis: auto; width: 100%; max-height: none; }
+  header, .toolbar, details.howto { padding-left: 16px; padding-right: 16px; }
+  .acts { display: flex; }
+  .add-btn { visibility: visible; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Dev board</h1>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-view="backlog" title="Backlog (1)">Backlog</button>
+    <button role="tab" data-view="systems" title="Systems (2)">Systems</button>
+    <button role="tab" data-view="milestones" title="Milestones (3)">Milestones</button>
+  </nav>
+  <div class="stats" id="stats"></div>
+  <div class="live" id="live">Loading…</div>
+</header>
+<div class="toolbar" id="toolbar"></div>
+<details class="howto" id="howto"><summary>How to use (from the top of BACKLOG.md)</summary><div id="intro"></div></details>
+<div class="layout">
+  <div class="board-wrap">
+    <main class="board" id="board"></main>
+    <div class="scroll-btns" id="scroll-btns" hidden>
+      <button id="scroll-left" title="One column left" aria-label="One column left">‹</button>
+      <button id="scroll-right" title="One column right" aria-label="One column right">›</button>
+    </div>
+  </div>
+  <aside id="aside"></aside>
+</div>
+<div class="drawer-bg" id="drawer-bg"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true">
+  <div class="drawer-head"><button class="back" id="d-back" hidden title="Back">‹ Back</button><span class="kind" id="d-kind"></span><span class="title" id="d-title"></span><button id="d-close">Close Esc</button></div>
+  <div class="drawer-body" id="d-body"></div>
+</div>
+<div id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" hidden>Undo</button></div>
+<script>
+"use strict";
+const TAGS = { "look": ["t-test", "needs you to look"], "do": ["t-hand", "needs you to act outside the repo"], "live": ["t-net", "affects the production site"], "ask": ["t-ask", "ask before starting"] };
+const WIDE = /^Waiting|^Later/;
+const INBOX = /^Inbox/, DONE = /^Done/, DOING = /^In progress/;
+const DOING_LIMIT = 3;
+let data = null, version = "", pending = null, filterTags = new Set(), query = "";
+// Write state. While any of these is set the 3-second refresh holds new data back (pending),
+// so an open editor or a drag never loses its card under it.
+let editing = null, focusEditor = false, confirmDelete = false, adding = null, dragging = null, dropAt = null;
+// Which tab is open, and the Systems tab's status filter. Kept per browser, like the search.
+const VIEWS = ["backlog", "systems", "milestones"];
+let view = "backlog", sysStatus = new Set();
+try { const saved = JSON.parse(localStorage.getItem("board.filter") || "{}");
+  filterTags = new Set(saved.tags || []); query = saved.q || "";
+  if (VIEWS.includes(saved.view)) view = saved.view;
+  sysStatus = new Set(saved.status || []); } catch (e) {}
+// Preferred column order for the Systems tab; areas not listed follow in order of appearance.
+const AREAS = [];
+const STATUS = { "Shipped": "st-play", "In progress": "st-doing", "Planned": "st-plan", "On hold": "st-hold" };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const editable = () => !!(data && data.editable);
+const typing = () => { const a = document.activeElement; return !!a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"); };
+const busy = () => view === "backlog" && !!(editing || adding || dragging || (document.activeElement && document.activeElement.classList.contains("quick")));
+
+function noteKnown(kind, name) { return data && data.notes && (data.notes[kind] || []).includes(name); }
+
+// Inline markdown for a card or a note line: code (commit hashes become buttons), bold, note references.
+function inline(src) {
+  const parts = src.split(/(`[^`]+`)/g);
+  return parts.map((p) => {
+    if (/^`[^`]+`$/.test(p)) {
+      const c = p.slice(1, -1);
+      return /^[0-9a-f]{7,40}$/.test(c) ? `<button class="hash" data-hash="${c}">${c}</button>` : `<code>${esc(c)}</code>`;
+    }
+    let h = esc(p).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // A markdown link to a system page opens it in the drawer; any other link shows its text only.
+    h = h.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, text, url) => {
+      const s = /(?:^|\/)([a-z0-9][a-z0-9-]*)\.md$/.exec(url);
+      return s && noteKnown("sys", s[1]) ? `<button class="sys-link" data-kind="sys" data-name="${s[1]}">${text}</button>` : text;
+    });
+    h = h.replace(/\b(mem|handoff):?\s+([a-z0-9][a-z0-9-]*)((?:\s*§[\d–\-]+)?)/g, (m, kind, name, sec) =>
+      noteKnown(kind, name) ? `<button class="inline-ref" data-kind="${kind}" data-name="${name}">${kind === "mem" ? "mem:" : "handoff"} ${name}${sec}</button>` : m);
+    return h;
+  }).join("");
+}
+
+function splitName(name) {
+  const m = /^(.*?)[（(](.*)[)）]\s*$/.exec(name);
+  return m ? [m[1].trim(), m[2].trim()] : [name, ""];
+}
+
+function matches(item) {
+  if (filterTags.size && !item.tags.some((t) => filterTags.has(t))) return false;
+  if (query && !(item.text + " " + item.refs.map((r) => r.label).join(" ")).toLowerCase().includes(query.toLowerCase())) return false;
+  return true;
+}
+
+function highlight(html) {
+  if (!query) return html;
+  const q = esc(query).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return html.replace(/(>|^)([^<]+)/g, (m, a, txt) => a + txt.replace(new RegExp(q, "gi"), (x) => `<mark>${x}</mark>`));
+}
+
+// ---- cards ----
+const sameItem = (a, b) => a && b && a.start === b.start && a.raw === b.raw;
+// What the editor shows: the card's line(s) without the leading "- ".
+const bodyOf = (raw) => raw.split("\n").map((l, i) => (i ? l.trim() : l.replace(/^-\s*/, ""))).join(" ").trim();
+
+function whereOptions(curCol, curGroup) {
+  return data.board.columns.map((c) => c.groups.map((g) => {
+    const label = splitName(c.name)[0] + (g.name ? " / " + g.name.replace(/[：:（(].*$/, "") : "");
+    const sel = c.name === curCol && g.name === curGroup ? " selected" : "";
+    return `<option value="${esc(JSON.stringify([c.name, g.name]))}"${sel}>${esc(label)}</option>`;
+  }).join("")).join("");
+}
+
+function editorHtml(it, c, g, ci, gi, ii) {
+  return `<div class="card editor" data-c="${ci}" data-g="${gi}" data-i="${ii}">` +
+    `<textarea class="edit-text" aria-label="Card text">${esc(bodyOf(it.raw))}</textarea>` +
+    `<div class="edit-row"><select class="edit-where" aria-label="Section">${whereOptions(c.name, g.name)}</select>` +
+    `<button data-act="delete" class="danger${confirmDelete ? " confirm" : ""}">${confirmDelete ? "Really delete?" : "Delete"}</button>` +
+    `<button data-act="cancel">Cancel</button><button data-act="save" class="primary">Save</button></div>` +
+    `<div class="edit-hint">Enter saves · Esc cancels · a leading [look] [do] [live] [ask] is a tag · ending with " — mem: name" or " — handoff name §2" makes a link</div></div>`;
+}
+
+function cardHtml(it, c, g, ci, gi, ii) {
+  if (sameItem(editing, it)) return editorHtml(it, c, g, ci, gi, ii);
+  const tags = it.tags.map((t) => `<span class="tag ${(TAGS[t] || ["t-other"])[0]}" title="${esc((TAGS[t] || ["", t])[1])}">${esc(t)}</span>`).join("");
+  const refs = it.refs.map((r) => r.ok
+    ? `<button class="ref" data-kind="${r.kind}" data-name="${r.name}">${r.kind === "mem" ? "mem" : "handoff"} · ${esc(r.label)}</button>`
+    : `<span class="ref dead" title="File not found">${esc(r.label)}</span>`).join("");
+  const acts = editable() ? `<div class="acts">${DONE.test(c.name) ? "" : `<button data-act="done" title="Done: move to Done with today's date">✓</button>`}` +
+    `<button data-act="edit" title="Edit (or double-click the card)">✎</button></div>` : "";
+  return `<div class="card" data-c="${ci}" data-g="${gi}" data-i="${ii}"${editable() ? ' draggable="true"' : ""}>${acts}` +
+    `${tags ? `<div class="tags">${tags}</div>` : ""}<div class="text">${highlight(inline(it.text))}</div>${refs ? `<div class="refs">${refs}</div>` : ""}</div>`;
+}
+
+function addRowHtml(ci, gi) {
+  return `<input class="add-input" data-c="${ci}" data-g="${gi}" placeholder="Type a line · Enter adds · Esc cancels">`;
+}
+
+// The board area shows whichever tab is open; the record column on the right stays the same.
+function renderBoard() {
+  $("board").className = "board" + (view === "milestones" ? " ms-view" : "");
+  document.querySelectorAll(".tabs [data-view]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === view)));
+  if (view === "systems") return renderSystems();
+  if (view === "milestones") return renderMilestones();
+  renderBacklog();
+}
+
+// ---- Systems: one column per area, one card per page in docs/systems ----
+function sysMatches(s) {
+  if (sysStatus.size && !sysStatus.has(s.status)) return false;
+  if (query && !(s.title + " " + s.summary + " " + s.id + " " + s.area).toLowerCase().includes(query.toLowerCase())) return false;
+  return true;
+}
+const statusBadge = (st) => st ? `<span class="st ${STATUS[st] || ""}">${esc(st)}</span>` : "";
+
+function renderSystems() {
+  const list = data.systems || [];
+  const areas = [...AREAS, ...[...new Set(list.map((s) => s.area))].filter((a) => !AREAS.includes(a))];
+  const filtering = sysStatus.size || query;
+  $("board").innerHTML = areas.map((a) => {
+    const all = list.filter((s) => s.area === a);
+    if (!all.length) return "";
+    const shown = all.filter(sysMatches);
+    if (!shown.length && filtering) return "";
+    const cards = shown.map((s) =>
+      `<div class="card sys-card" data-kind="sys" data-name="${esc(s.id)}" tabindex="0">` +
+      `<div class="head"><b>${highlight(esc(s.title))}</b>${statusBadge(s.status)}</div>` +
+      `<div class="sum">${highlight(inline(s.summary))}</div>` +
+      (s.since ? `<div class="since">${esc(s.since)}</div>` : "") + `</div>`).join("");
+    return `<section class="col"><div class="col-head"><h2>${esc(a)}<span class="n">${filtering ? shown.length + "/" + all.length : all.length}</span></h2></div>` +
+      `<div class="col-body">${cards}</div></section>`;
+  }).join("") || `<div class="empty">${list.length ? "No matching systems" : "No system pages in docs/systems/"}</div>`;
+}
+
+// ---- Milestones: MILESTONES.md as a timeline, newest on top ----
+function renderMilestones() {
+  const ms = data.milestones || { intro: [], list: [] };
+  const counts = data.git.tagCommits || {};
+  const tagHash = {};
+  for (const t of data.git.tags || []) tagHash[t.name] = t.hash;
+  const q = query.toLowerCase();
+  const items = ms.list.filter((m) => !q || (m.heading + " " + m.theme + " " + m.items.join(" ") + " " + m.notes.join(" ")).toLowerCase().includes(q));
+  $("board").innerHTML = `<div class="ms-intro">${ms.intro.map((l) => `<p>${inline(l)}</p>`).join("")}</div>` +
+    `<ol class="ms-list">${items.map((m) => {
+      const open = !m.tag && /not tagged|untagged/i.test(m.heading);
+      const name = m.tag
+        ? (tagHash[m.tag] ? `<button class="hash" data-hash="${esc(tagHash[m.tag])}" title="Show this tag's commit">${esc(m.tag)}</button>` : `<span class="name">${esc(m.tag)}</span>`)
+        : `<span class="name">${esc(m.heading)}</span>`;
+      const meta = [m.date ? `${esc(m.date)} (${daysAgo(m.date)})` : "",
+        m.tag && counts[m.tag] !== undefined ? `${counts[m.tag]} commits` : "",
+        open ? `${data.git.sinceTag.length} commits not tagged yet` : ""].filter(Boolean).join(" · ");
+      return `<li class="ms${m.tag ? " tagged" : ""}${open ? " open" : ""}"><div class="ms-card">` +
+        `<div class="ms-head">${name}<span class="meta">${meta}</span></div>` +
+        (m.theme ? `<div class="ms-theme">${highlight(esc(m.theme))}</div>` : "") +
+        m.notes.map((n) => `<p class="note">${inline(n)}</p>`).join("") +
+        (m.items.length ? `<ul>${m.items.map((i) => `<li>${highlight(inline(i))}</li>`).join("")}</ul>` : "") +
+        `</div></li>`;
+    }).join("")}</ol>` + (items.length ? "" : `<div class="empty">No matching milestones</div>`);
+}
+
+function renderBacklog() {
+  const b = data.board;
+  const filtering = filterTags.size || query;
+  $("title").innerHTML = esc(b.title.replace(/（.*）|\(.*\)/, "").trim() || "Dev board") + " <span>·</span> Portfolio2027";
+  $("intro").innerHTML = b.intro.map((l) => `<p>${inline(l)}</p>`).join("");
+  $("board").innerHTML = b.columns.map((c, ci) => {
+    const [name, sub] = splitName(c.name);
+    let shown = 0;
+    const groups = c.groups.map((g, gi) => {
+      const items = g.items.map((it, ii) => [it, ii]).filter(([it]) => matches(it) || sameItem(editing, it));
+      shown += items.length;
+      if (!items.length && filtering && !editable()) return "";
+      const head = g.name ? `<div class="group-name"><span>${inline(g.name)}</span>` +
+        (editable() ? `<button class="add-btn" data-add="${ci},${gi}" title="Add to this group">＋</button>` : "") + `</div>` : "";
+      const adding_ = adding && adding.c === ci && adding.g === gi ? addRowHtml(ci, gi) : "";
+      return `<div class="group" data-c="${ci}" data-g="${gi}">${head}${items.map(([it, ii]) => cardHtml(it, c, g, ci, gi, ii)).join("")}${adding_}</div>`;
+    }).join("");
+    const quick = editable() && INBOX.test(c.name)
+      ? `<input class="quick" data-c="${ci}" data-g="0" placeholder="Type a line, Enter adds (press N to jump here)">` : "";
+    const count = filtering ? `${shown}/${c.count}` : `${c.count}`;
+    const over = DOING.test(name) && c.count > DOING_LIMIT;
+    const note = c.note.length ? `<div class="sub">${c.note.map(inline).join(" ")}</div>` : "";
+    const firstUnnamed = c.groups.length && !c.groups[0].name;
+    const colAdd = editable() && firstUnnamed && !INBOX.test(c.name) ? `<button class="add-btn" data-add="${ci},0" title="Add to this column">＋</button>` : "";
+    const empty = !c.count && !quick && !(adding && adding.c === ci) ? `<div class="empty">${filtering ? "No matching cards" : "Empty"}</div>` : "";
+    return `<section class="col${WIDE.test(name) ? " wide" : ""}"><div class="col-head${DOING.test(name) ? " doing" : ""}">` +
+      `<h2>${esc(name)}<span class="n${over ? " over" : ""}"${over ? ` title="Keep In progress to ${DOING_LIMIT} items at most"` : ""}>${count}</span>${colAdd}</h2>` +
+      `${sub ? `<div class="sub">${esc(sub)}</div>` : ""}${note}</div>` +
+      `<div class="col-body">${quick}${groups}${empty}</div></section>`;
+  }).join("");
+  if (focusEditor) {
+    focusEditor = false;
+    const ta = document.querySelector(".edit-text");
+    if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    const ai = document.querySelector(".add-input");
+    if (ai) ai.focus();
+  }
+}
+
+function renderToolbar() {
+  let chips = "", placeholder = "Search cards…";
+  if (view === "backlog") {
+    const counts = {};
+    for (const c of data.board.columns) for (const g of c.groups) for (const it of g.items) for (const t of it.tags) counts[t] = (counts[t] || 0) + 1;
+    chips = Object.keys(TAGS).map((t) =>
+      `<button class="chip" data-tag="${t}" aria-pressed="${filterTags.has(t)}"><span class="dot" style="background:var(--${TAGS[t][0]})"></span>[${t}] ${TAGS[t][1]}<span class="n">${counts[t] || 0}</span></button>`).join("");
+  } else if (view === "systems") {
+    const counts = {};
+    for (const s of data.systems || []) counts[s.status] = (counts[s.status] || 0) + 1;
+    chips = Object.keys(STATUS).map((st) =>
+      `<button class="chip" data-status="${st}" aria-pressed="${sysStatus.has(st)}">${statusBadge(st)}<span class="n">${counts[st] || 0}</span></button>`).join("");
+    placeholder = "Search systems…";
+  } else {
+    placeholder = "Search milestones…";
+  }
+  const focused = document.activeElement && document.activeElement.id === "q";
+  $("toolbar").innerHTML = chips + `<input class="search" id="q" type="search" placeholder="${placeholder}" value="${esc(query)}">`;
+  if (focused) { const q = $("q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+
+function daysAgo(date) {
+  const d = Math.round((Date.now() - new Date(date + "T12:00:00").getTime()) / 86400000);
+  return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`;
+}
+
+function logHtml(list) {
+  return list.length ? `<ul class="log">${list.map((c) =>
+    `<li data-hash="${esc(c.hash)}" title="Show this commit"><button class="hash" data-hash="${esc(c.hash)}">${esc(c.hash)}</button><span class="what">${esc(c.subject)}</span><span class="when">${esc(c.date)}</span></li>`).join("")}</ul>`
+    : `<div class="empty">None</div>`;
+}
+
+function renderSide() {
+  const g = data.git;
+  const last = g.lastTag;
+  $("stats").innerHTML = [
+    `<span>${esc(g.branch)} <b>${esc(g.head)}</b></span>`,
+    last ? `<span>last tag <b>${esc(last.name)}</b> (${daysAgo(last.date)})</span>` : "",
+    `<span${g.sinceTag.length > 10 ? ' class="warn"' : ""}><b>${g.sinceTag.length}</b> commits since tag</span>`,
+    g.ahead === null ? "" : `<span${g.ahead > 0 ? ' class="warn"' : ""}>unpushed <b>${g.ahead}</b></span>`,
+    g.backlogDirty ? `<span class="warn"><b>BACKLOG.md has uncommitted changes</b></span>` : "",
+  ].join("");
+  $("aside").innerHTML =
+    `<section class="tags-box"><h3>Release tags<span class="n">${g.tags.length}</span></h3><ul class="timeline">${g.tags.map((t) =>
+      `<li data-hash="${esc(t.hash)}"><button class="hash" data-hash="${esc(t.hash)}">${esc(t.name)}</button><span class="when">${esc(t.date)}</span></li>`).join("")}</ul></section>` +
+    `<section class="grow"><h3>${last ? "Since " + esc(last.name) : "Recent commits"}<span class="n">${g.sinceTag.length}</span></h3>${logHtml(g.sinceTag)}</section>` +
+    `<section class="grow"><h3>BACKLOG.md history<span class="n">${g.backlogLog.length}</span></h3>${logHtml(g.backlogLog)}</section>`;
+}
+
+function render() {
+  $("howto").hidden = view !== "backlog";
+  renderToolbar(); renderBoard(); renderSide(); updateScrollButtons();
+}
+
+// ---- horizontal scrolling: one column per click, from the buttons at the bottom right ----
+const BOARD_PAD = 20;
+function columnStops() { return [...$("board").children].map((c) => Math.max(0, c.offsetLeft - BOARD_PAD)); }
+// A click during a smooth scroll counts from where the last click was heading, not from the
+// half-way position, so quick clicks step one column each instead of repeating the same one.
+let scrollTarget = null, scrollTimer = 0;
+function scrollColumns(dir) {
+  const b = $("board"), max = b.scrollWidth - b.clientWidth;
+  const x = scrollTarget !== null ? scrollTarget : b.scrollLeft;
+  const stops = columnStops();
+  let target = dir > 0 ? stops.find((s) => s > x + 2) : [...stops].reverse().find((s) => s < x - 2);
+  if (target === undefined) target = dir > 0 ? max : 0;
+  scrollTarget = Math.min(target, max);
+  clearTimeout(scrollTimer);
+  scrollTimer = setTimeout(() => { scrollTarget = null; }, 900);
+  b.scrollTo({ left: scrollTarget, behavior: "smooth" });
+}
+function updateScrollButtons() {
+  const b = $("board"), max = b.scrollWidth - b.clientWidth;
+  $("scroll-btns").hidden = max <= 2;
+  $("scroll-left").disabled = b.scrollLeft <= 2;
+  $("scroll-right").disabled = b.scrollLeft >= max - 2;
+}
+
+// ---- state ----
+function applyState(s) {
+  version = s.version; data = s; pending = null;
+  const scrolls = [...document.querySelectorAll(".col-body")].map((e) => e.scrollTop);
+  const bx = $("board").scrollLeft;
+  render();
+  document.querySelectorAll(".col-body").forEach((e, i) => { e.scrollTop = scrolls[i] || 0; });
+  $("board").scrollLeft = bx;
+}
+function settle() { if (pending && !busy()) applyState(pending); }
+
+async function refresh(force) {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    const s = await r.json();
+    $("live").className = "live";
+    if (s.error) { $("live").textContent = s.error; $("live").className = "live err"; return; }
+    $("live").textContent = (s.editable ? "editable · " : "read-only · ") + "synced " + new Date().toLocaleTimeString("en-GB", { hour12: false });
+    if (s.version === version && !force) return;
+    if (busy() && !force) { pending = s; return; }
+    applyState(s);
+  } catch (e) {
+    $("live").textContent = "Can't reach board.cjs (server stopped?)";
+    $("live").className = "live err";
+  }
+}
+
+// ---- writing ----
+let toastTimer = 0;
+function toast(text, opts) {
+  opts = opts || {};
+  $("toast-text").textContent = text;
+  $("toast-undo").hidden = !opts.undo;
+  $("toast").className = "show" + (opts.err ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $("toast").className = ""; }, opts.err ? 9000 : 6000);
+}
+
+// Writes go out one at a time, in click order: a quick done-then-undo must reach the server in
+// that order, or the undo would revert the write before it instead.
+let postChain = Promise.resolve();
+function post(path, payload, keepAdding) {
+  const p = postChain.then(() => postNow(path, payload, keepAdding));
+  postChain = p.catch(() => {});
+  return p;
+}
+
+async function postNow(path, payload, keepAdding) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) });
+    const s = await r.json();
+    if (!r.ok) {
+      editing = null; adding = null; confirmDelete = false;
+      toast(s.error || "Write failed", { err: true });
+      await refresh(true);
+      return false;
+    }
+    editing = null; confirmDelete = false;
+    if (!keepAdding) adding = null;
+    applyState(s);
+    if (s.result && s.result.changed) toast(s.result.message + " · written to BACKLOG.md", { undo: path !== "/api/undo" && s.canUndo });
+    return true;
+  } catch (e) {
+    toast("Can't reach board.cjs; nothing was written.", { err: true });
+    return false;
+  }
+}
+
+function itemAt(el) {
+  const c = data.board.columns[+el.dataset.c], g = c && c.groups[+el.dataset.g], it = g && g.items[+el.dataset.i];
+  return it ? { c, g, it } : null;
+}
+
+function startEdit(card) {
+  const x = itemAt(card);
+  if (!x) return;
+  editing = { start: x.it.start, raw: x.it.raw };
+  confirmDelete = false; focusEditor = true;
+  renderBoard();
+}
+
+function cancelEdit() { editing = null; confirmDelete = false; adding = null; renderBoard(); settle(); }
+
+function saveEdit() {
+  const ed = document.querySelector(".card.editor");
+  if (!ed || !editing) return;
+  const [col, group] = JSON.parse(ed.querySelector(".edit-where").value);
+  post("/api/op", { op: "edit", start: editing.start, raw: editing.raw, text: ed.querySelector(".edit-text").value, col, group });
+}
+
+async function addFrom(input) {
+  const text = input.value.trim();
+  if (!text) return;
+  const c = data.board.columns[+input.dataset.c], g = c.groups[+input.dataset.g];
+  const quick = input.classList.contains("quick");
+  input.disabled = true;
+  const ok = await post("/api/op", { op: "add", col: c.name, group: g.name, text }, true);
+  if (quick) {
+    const q = document.querySelector(".quick");
+    if (q) { if (!ok) q.value = text; q.focus(); }
+  } else if (ok) {
+    adding = null; renderBoard(); settle();
+  }
+}
+
+document.addEventListener("click", (e) => {
+  // Whole log rows and timeline rows are click targets, not only their small hash button.
+  const t = e.target.closest("button, [data-hash], [data-kind]");
+  if (!t) { if (e.target.id === "drawer-bg") closeDrawer(); return; }
+  if (t.id === "d-close") return closeDrawer();
+  if (t.id === "d-back") return drawerBack();
+  if (t.dataset.view) return setView(t.dataset.view);
+  if (t.dataset.status) {
+    sysStatus.has(t.dataset.status) ? sysStatus.delete(t.dataset.status) : sysStatus.add(t.dataset.status);
+    save(); renderToolbar(); renderBoard(); return;
+  }
+  if (t.id === "scroll-left") return scrollColumns(-1);
+  if (t.id === "scroll-right") return scrollColumns(1);
+  if (t.id === "toast-undo") { $("toast").className = ""; return post("/api/undo"); }
+  if (t.dataset.add) {
+    const [ci, gi] = t.dataset.add.split(",").map(Number);
+    adding = { c: ci, g: gi }; editing = null; focusEditor = true;
+    return renderBoard();
+  }
+  const act = t.dataset.act;
+  if (act) {
+    const card = t.closest(".card");
+    if (act === "edit") return startEdit(card);
+    if (act === "cancel") return cancelEdit();
+    if (act === "save") return saveEdit();
+    if (act === "done") { const x = itemAt(card); if (x) post("/api/op", { op: "done", start: x.it.start, raw: x.it.raw }); return; }
+    if (act === "delete") {
+      if (!confirmDelete) { confirmDelete = true; t.textContent = "Really delete?"; t.classList.add("confirm"); return; }
+      return post("/api/op", { op: "delete", start: editing.start, raw: editing.raw });
+    }
+  }
+  if (t.dataset.hash) return openDrawer("commit", t.dataset.hash);
+  if (t.dataset.kind) return openDrawer(t.dataset.kind, t.dataset.name);
+  if (t.dataset.tag) {
+    filterTags.has(t.dataset.tag) ? filterTags.delete(t.dataset.tag) : filterTags.add(t.dataset.tag);
+    save(); renderToolbar(); renderBoard();
+  }
+});
+
+document.addEventListener("dblclick", (e) => {
+  if (view !== "backlog" || !editable() || e.target.closest("button, .editor, input, textarea")) return;
+  const card = e.target.closest(".card");
+  if (card) startEdit(card);
+});
+
+document.addEventListener("input", (e) => { if (e.target.id === "q") { query = e.target.value; save(); renderBoard(); } });
+
+document.addEventListener("keydown", (e) => {
+  const el = e.target;
+  if (el.classList && el.classList.contains("edit-text")) {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); return saveEdit(); }
+    if (e.key === "Escape") { e.preventDefault(); return cancelEdit(); }
+    return;
+  }
+  if (el.classList && (el.classList.contains("quick") || el.classList.contains("add-input"))) {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); return addFrom(el); }
+    if (e.key === "Escape") { e.preventDefault(); el.value = ""; el.blur(); adding = null; renderBoard(); return settle(); }
+    return;
+  }
+  if (e.key === "Escape") { if ($("drawer").classList.contains("open")) return closeDrawer(); if (editing || adding) return cancelEdit(); }
+  if (typing()) return;
+  const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+  if (plain && ["1", "2", "3"].includes(e.key)) { e.preventDefault(); return setView(VIEWS[+e.key - 1]); }
+  if (plain && e.key === "Enter" && e.target.classList && e.target.classList.contains("sys-card")) return openDrawer("sys", e.target.dataset.name);
+  if (plain && e.key === "Backspace" && $("drawer").classList.contains("open")) { e.preventDefault(); return drawerBack(); }
+  if ((e.key === "n" || e.key === "N") && plain && editable() && view === "backlog") {
+    const q = document.querySelector(".quick");
+    if (q) { e.preventDefault(); q.scrollIntoView({ block: "nearest", inline: "nearest" }); q.focus(); }
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && data && data.canUndo) { e.preventDefault(); post("/api/undo"); }
+});
+
+document.addEventListener("focusout", (e) => {
+  if (e.target.classList && e.target.classList.contains("quick")) setTimeout(settle, 0);
+});
+
+// ---- drag a card to another place ----
+function clearDrop() {
+  document.querySelectorAll(".drop-line").forEach((n) => n.remove());
+  document.querySelectorAll(".drop-target").forEach((n) => n.classList.remove("drop-target"));
+}
+
+document.addEventListener("dragstart", (e) => {
+  const card = e.target.closest && e.target.closest(".card[draggable=true]");
+  if (!card) return;
+  const x = itemAt(card);
+  if (!x) return;
+  dragging = { start: x.it.start, raw: x.it.raw };
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", x.it.raw);
+  card.classList.add("dragging");
+  document.body.classList.add("is-dragging");
+});
+
+document.addEventListener("dragover", (e) => {
+  if (!dragging) return;
+  let group = e.target.closest && e.target.closest(".group");
+  if (!group) {
+    const body = e.target.closest && e.target.closest(".col-body");
+    const groups = body ? body.querySelectorAll(".group") : [];
+    group = groups[groups.length - 1];
+  }
+  // Near the board's edges, scroll it so a card can reach a column that is off screen.
+  const br = $("board").getBoundingClientRect();
+  if (e.clientX > br.right - 60) $("board").scrollLeft += 14;
+  else if (e.clientX < br.left + 40) $("board").scrollLeft -= 14;
+  if (!group) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  const cards = [...group.querySelectorAll(".card:not(.dragging):not(.editor)")];
+  const before = cards.find((c) => { const r = c.getBoundingClientRect(); return r.top + r.height / 2 > e.clientY; }) || null;
+  if (dropAt && dropAt.group === group && dropAt.before === before) return;
+  clearDrop();
+  dropAt = { group, before };
+  group.classList.add("drop-target");
+  const line = document.createElement("div");
+  line.className = "drop-line";
+  if (before) group.insertBefore(line, before); else group.appendChild(line);
+});
+
+document.addEventListener("drop", (e) => {
+  if (!dragging || !dropAt) return;
+  e.preventDefault();
+  const c = data.board.columns[+dropAt.group.dataset.c], g = c.groups[+dropAt.group.dataset.g];
+  const anchor = dropAt.before ? itemAt(dropAt.before) : null;
+  const payload = { op: "move", start: dragging.start, raw: dragging.raw, col: c.name, group: g.name,
+    before: anchor ? { start: anchor.it.start, raw: anchor.it.raw } : null };
+  endDrag();
+  post("/api/op", payload);
+});
+
+function endDrag() {
+  clearDrop();
+  dragging = null; dropAt = null;
+  document.body.classList.remove("is-dragging");
+  document.querySelectorAll(".card.dragging").forEach((n) => n.classList.remove("dragging"));
+}
+document.addEventListener("dragend", () => { if (dragging) { endDrag(); settle(); } });
+
+// ---- drawer: a memory note, a handoff, or a commit ----
+function mdToHtml(src) {
+  let text = src.replace(/\r/g, "");
+  let desc = "";
+  const fm = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  if (fm) { const d = /^description:\s*(.*)$/m.exec(fm[1]); desc = d ? d[1].replace(/^"|"$/g, "") : ""; text = text.slice(fm[0].length); }
+  const out = [];
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^```/.test(l)) {
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue;
+    }
+    if (/^\|/.test(l)) {
+      const rows = [];
+      while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      i--;
+      out.push("<table>" + rows.filter((r) => !/^\|[\s:|-]+\|$/.test(r)).map((r, n) =>
+        "<tr>" + r.replace(/^\||\|$/g, "").split("|").map((c) => (n ? "<td>" : "<th>") + inline(c.trim()) + (n ? "</td>" : "</th>")).join("") + "</tr>").join("") + "</table>");
+      continue;
+    }
+    let m;
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = /^>\s?(.*)$/.exec(l))) { out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+    if ((m = /^(\s*)[-*]\s+(.*)$/.exec(l))) { out.push(`<ul style="margin-left:${m[1].length * 6}px"><li>${inline(m[2])}</li></ul>`); continue; }
+    if ((m = /^(\s*)\d+\.\s+(.*)$/.exec(l))) { out.push(`<ul style="list-style:decimal;margin-left:${m[1].length * 6}px"><li>${inline(m[2])}</li></ul>`); continue; }
+    if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  return (desc ? `<div class="desc">${inline(desc)}</div>` : "") + out.join("");
+}
+
+// The drawer keeps a short history, so following a system's related link or a mem: reference
+// from inside a page can come back with ‹ Back.
+let drawerHistory = [];
+const KIND_LABEL = { commit: "commit", mem: "memory", handoff: "handoff (local only)", sys: "system" };
+
+function openDrawer(kind, name) {
+  const top = drawerHistory[drawerHistory.length - 1];
+  if (!top || top.kind !== kind || top.name !== name) drawerHistory.push({ kind, name });
+  if (drawerHistory.length > 30) drawerHistory.shift();
+  return showDrawer(kind, name);
+}
+
+async function showDrawer(kind, name) {
+  const isCommit = kind === "commit";
+  const sys = kind === "sys" ? (data.systems || []).find((s) => s.id === name) : null;
+  $("d-kind").textContent = KIND_LABEL[kind] || kind;
+  $("d-title").textContent = sys ? sys.title : name;
+  $("d-back").hidden = drawerHistory.length < 2;
+  $("d-body").innerHTML = "<p>Loading…</p>";
+  $("drawer").classList.add("open"); $("drawer-bg").classList.add("open");
+  const url = isCommit ? `/api/commit?hash=${encodeURIComponent(name)}` : `/api/note?kind=${kind}&name=${encodeURIComponent(name)}`;
+  const r = await fetch(url);
+  const t = r.ok ? await r.text() : "Not found.";
+  const meta = sys ? `<div class="sys-meta">${statusBadge(sys.status)}<span>${esc(sys.area)}</span>` +
+    (sys.since ? `<span>since ${esc(sys.since)}</span>` : "") +
+    (sys.related.length ? `<span class="rel">Related: ${sys.related.map((id) => {
+      const o = (data.systems || []).find((s) => s.id === id);
+      return o ? `<button class="ref" data-kind="sys" data-name="${esc(id)}">${esc(o.title)}</button>` : `<span class="ref dead">${esc(id)}</span>`;
+    }).join("")}</span>` : "") + `<span style="margin-left:auto;color:var(--faint)">docs/systems/${esc(name)}.md</span></div>` : "";
+  $("d-body").innerHTML = isCommit ? `<pre>${esc(t)}</pre>` : meta + `<div class="md">${mdToHtml(t)}</div>`;
+  $("d-body").scrollTop = 0;
+}
+
+function drawerBack() {
+  if (drawerHistory.length < 2) return;
+  drawerHistory.pop();
+  const prev = drawerHistory[drawerHistory.length - 1];
+  showDrawer(prev.kind, prev.name);
+}
+
+function closeDrawer() { drawerHistory = []; $("drawer").classList.remove("open"); $("drawer-bg").classList.remove("open"); }
+
+function setView(v) {
+  if (!VIEWS.includes(v) || v === view) return;
+  if (editing || adding) { editing = null; adding = null; confirmDelete = false; }
+  view = v; save();
+  $("board").scrollLeft = 0;
+  render();
+  settle();
+}
+
+function save() { try { localStorage.setItem("board.filter", JSON.stringify({ tags: [...filterTags], q: query, view, status: [...sysStatus] })); } catch (e) {} }
+
+$("board").addEventListener("scroll", updateScrollButtons, { passive: true });
+window.addEventListener("resize", updateScrollButtons);
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
