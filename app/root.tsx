@@ -5,14 +5,19 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useParams,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { DEFAULT_LANG, HTML_LANG, isLang } from "./site";
 import "./app.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // The language comes from the URL's first segment; pages outside a language prefix
+  // (`/`, 404) use the default.
+  const { lang } = useParams();
   return (
-    <html lang="en">
+    <html lang={HTML_LANG[isLang(lang) ? lang : DEFAULT_LANG]}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

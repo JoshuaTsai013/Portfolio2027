@@ -1,0 +1,51 @@
+{
+  "site": {
+    "name": "作品集",
+    "skipToContent": "跳到主要內容"
+  },
+  "nav": {
+    "label": "主選單",
+    "home": "首頁",
+    "design": "遊戲企劃",
+    "about": "關於我",
+    "atAGlance": "快速瀏覽",
+    "language": "語言"
+  },
+  "banner": {
+    "offer": "本頁有繁體中文版。",
+    "switch": "切換到中文",
+    "dismiss": "維持目前語言"
+  },
+  "home": {
+    "title": "首頁",
+    "description": "作品集首頁（版型草稿）。",
+    "heroPlaceholder": "首頁影片位置（待錄製）",
+    "rolesHeading": "三個方向",
+    "roleDesign": "遊戲企劃",
+    "roleTechArt": "技術美術",
+    "roleEngineering": "Unity 工程",
+    "comingSoon": "準備中"
+  },
+  "design": {
+    "title": "遊戲企劃",
+    "description": "SkyFall 的遊戲企劃：循環、數值與試玩後的修改（版型草稿）。",
+    "loopHeading": "遊戲循環",
+    "loopPlaceholder": "循環圖位置",
+    "decisionsHeading": "設計決策",
+    "playtestsHeading": "試玩與修改"
+  },
+  "about": {
+    "title": "關於我",
+    "description": "關於我（版型草稿）。"
+  },
+  "atAGlance": {
+    "title": "快速瀏覽",
+    "description": "一頁看完：能力與對應的證據（版型草稿）。"
+  },
+  "notFound": {
+    "title": "找不到這一頁",
+    "body": "這個網址沒有頁面。",
+    "home": "回首頁"
+  },
+  "placeholder": "版型草稿：內容尚未填入。"
+}

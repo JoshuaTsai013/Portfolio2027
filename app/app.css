@@ -1,3 +1,18 @@
+/* Layout draft: structure and readability only. The visual direction (colour, type,
+   the amber CRT idea from the brief) is still the user's call; keep tunable values here
+   as named variables. */
+
+:root {
+  --font-body: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  --text: #1d1d1f;
+  --muted: #5f6368;
+  --line: #d0d4da;
+  --slot-bg: #eef0f3;
+  --link: #0b57d0;
+  --measure: 70ch;
+  --gap: 1.5rem;
+}
+
 *,
 *::before,
 *::after {
@@ -6,5 +21,91 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+a {
+  color: var(--link);
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--gap);
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+}
+.skip-link:focus {
+  left: var(--gap);
+  top: var(--gap);
+  background: #fff;
+  padding: 0.5rem 1rem;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem var(--gap);
+  border-bottom: 1px solid var(--line);
+}
+.site-header ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-header a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.lang-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem var(--gap);
+  background: var(--slot-bg);
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  border: 1px dashed var(--line);
+  background: var(--slot-bg);
+  color: var(--muted);
+}
+.slot-video {
+  aspect-ratio: 16 / 9;
+}
+
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+.role-card {
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.placeholder {
+  color: var(--muted);
+  font-style: italic;
 }

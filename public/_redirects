@@ -1,0 +1,3 @@
+# Cloudflare Pages redirects. `/` goes to the default language (DEFAULT_LANG in app/site.ts).
+# 302, not 301: browsers cache 301s, and the default language must stay a one-line change.
+/ /zh-tw/ 302

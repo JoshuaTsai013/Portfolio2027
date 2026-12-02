@@ -24,9 +24,10 @@ project.
 | Dev server | `npm run dev` | |
 | Type check | `npm run typecheck` | Runs `react-router typegen` first |
 | Lint | `npm run lint` | |
-| Build | `npm run build` | Output: `build/client` (deployable static files) |
-| Prerender check | `npm run check:prerender` | After build. Fails if any page has no visible text |
-| **All checks** | `npm run check` | typecheck + lint + build + prerender check. Required by N3 |
+| Build | `npm run build` | Output: `build/client` (deployable static files); postbuild copies the SPA fallback to `404.html` |
+| i18n check | `npm run check:i18n` | Locale files have the same non-empty keys; every `app/content/**/<name>.<lang>.mdx` exists in both languages |
+| Prerender check | `npm run check:prerender` | After build. Fails if a page has no visible text, or a language page has the wrong `<html lang>` or misses hreflang links |
+| **All checks** | `npm run check` | typecheck + lint + i18n + build + prerender check. Required by N3 |
 | Preview build | `npm run preview` | Serves `build/client` |
 | Install git hook | `npm install` | `prepare` sets `core.hooksPath .githooks` |
 | Backlog board | `npm run board` | Kanban of BACKLOG.md at http://127.0.0.1:4747; edits the file in place. Test against a copy with `--file <copy>` |
@@ -83,6 +84,7 @@ worse than none — propose a fix instead of skipping it silently.
 | Starting work, wrapping up, "what's next?" | `BACKLOG.md` |
 | Anything touching the game project or source assets | `CLAUDE.local.md` |
 | Writing about SkyFall | `CLAUDE.local.md` § where game facts come from |
+| Adding a page | Add it to `PAGES` in `app/site.ts` (prerender list) and `app/routes.ts`; its `title`/`description` keys to both locale files; long text as paired MDX under `app/content/` |
 
 ## Load-bearing invariants
 
@@ -97,6 +99,17 @@ These break silently and surface later.
   browsers cache 301s. No automatic redirect by browser language; offer a "switch
   language" banner instead. `<html lang>` is `en` / `zh-Hant-TW`; every page links its
   counterpart with `hreflang`, plus `x-default` pointing at `/`.
+- **Site map (decided 2026-12-03).** Paths under each language prefix:
+  `/` home (video, three role cards, key numbers) · `/skyfall/` overview with the
+  project timeline (2024 team SkyFALL → SkyfallV1 → NetworkSkyFall) ·
+  `/skyfall/design/` game design · `/skyfall/tech-art/` technical art (incl. CanvasLook,
+  VFX, modeling, model viewer) · `/skyfall/engineering/` Unity/gameplay engineering ·
+  `/lab/` + `/lab/<slug>/` · `/work/` · `/about/` · `/at-a-glance/` (one printable
+  text page with a skill → evidence table). Slugs name the content, never a number.
+- **Credit the team.** In the 2024 SkyFALL, models, character animation and UI
+  graphic source assets were made by teammates; only Unity work, level design,
+  version control and system integration were the user's. Never present team assets
+  as the user's.
 - **Both languages stay paired.** Every translation key and every MDX page exists in
   English and Traditional Chinese.
 - **The weapon-data JSON shape is a contract** between the Unity exporter (game repo)

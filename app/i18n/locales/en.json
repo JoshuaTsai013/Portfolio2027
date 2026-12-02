@@ -1,0 +1,51 @@
+{
+  "site": {
+    "name": "Portfolio",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "design": "Game design",
+    "about": "About",
+    "atAGlance": "At a glance",
+    "language": "Language"
+  },
+  "banner": {
+    "offer": "This page is also available in English.",
+    "switch": "Switch to English",
+    "dismiss": "Keep this language"
+  },
+  "home": {
+    "title": "Home",
+    "description": "Portfolio home (layout draft).",
+    "heroPlaceholder": "Home video goes here (to be recorded)",
+    "rolesHeading": "Three directions",
+    "roleDesign": "Game design",
+    "roleTechArt": "Technical art",
+    "roleEngineering": "Unity engineering",
+    "comingSoon": "Coming soon"
+  },
+  "design": {
+    "title": "Game design",
+    "description": "Game design in SkyFall: the loop, the numbers and what changed after playtests (layout draft).",
+    "loopHeading": "Game loop",
+    "loopPlaceholder": "Loop diagram goes here",
+    "decisionsHeading": "Design decisions",
+    "playtestsHeading": "Playtests and changes"
+  },
+  "about": {
+    "title": "About",
+    "description": "About me (layout draft)."
+  },
+  "atAGlance": {
+    "title": "At a glance",
+    "description": "One page: each skill and the evidence for it (layout draft)."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is no page at this address.",
+    "home": "Back to home"
+  },
+  "placeholder": "Layout draft: content not written yet."
+}

@@ -4,23 +4,28 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build",
+    "build": "react-router build && node tools/postbuild.mjs",
     "preview": "vite preview --outDir build/client",
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint .",
     "check:prerender": "node tools/check-prerender.mjs",
-    "check": "npm run typecheck && npm run lint && npm run build && npm run check:prerender",
+    "check": "npm run typecheck && npm run lint && npm run check:i18n && npm run build && npm run check:prerender",
     "prepare": "node tools/install-hooks.mjs",
-    "board": "node .claude/tools/board.cjs"
+    "board": "node .claude/tools/board.cjs",
+    "check:i18n": "node tools/check-i18n.mjs"
   },
   "dependencies": {
+    "i18next": "^27.2.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.3",
     "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@mdx-js/rollup": "^3.1.1",
     "@react-router/dev": "^8.5.3",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
