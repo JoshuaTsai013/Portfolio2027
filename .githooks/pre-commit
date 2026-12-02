@@ -30,7 +30,7 @@ echo "$staged" | {
       .env.example) ;;
       .env | .env.* | */.env | */.env.* | .dev.vars* | */.dev.vars*)
         echo "pre-commit: secrets file staged: $path" >&2; inner=1 ;;
-      CLAUDE.local.md | .claude/settings.local.json | .claude/handoff/* | tools/local.config.json)
+      CLAUDE.local.md | .claude/settings.local.json | .claude/handoff/* | .claude/drafts/* | tools/local.config.json)
         echo "pre-commit: machine-local file staged: $path" >&2; inner=1 ;;
     esac
 

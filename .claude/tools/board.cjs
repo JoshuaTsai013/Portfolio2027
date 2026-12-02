@@ -299,7 +299,7 @@ function applyOp(op) {
             if (!doneCol) throw new OpError(409, "BACKLOG.md has no Done section.");
             const g = doneCol.groups[0];
             const first = g.items[0];
-            insertInGroup(lines, g, [`- ${today()}\u3000${text}`], first ? { start: first.start } : null);
+            insertInGroup(lines, g, [`- ${today()} ${text}`], first ? { start: first.start } : null);
             message = "Moved to Done";
             break;
         }

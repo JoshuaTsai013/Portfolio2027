@@ -57,7 +57,10 @@ worse than none — propose a fix instead of skipping it silently.
   imperative (`add project card grid`). Stage explicit paths, never `git add -A`.
   Push `main` only when asked. Releasing (fast-forward `production`, tag
   `release-YYYYMMDD`) is done by the user; Claude may prepare the commands. Steps
-  owed to the user go in BACKLOG.md, not commit messages.
+  owed to the user go in BACKLOG.md, not commit messages. Project-management tooling
+  (the board, git hooks, `.gitignore`, `.claude/` tools and settings) gets its own
+  commits, separate from site work; site work may share a commit with its BACKLOG.md
+  updates.
 - **N7 Public repo.** The first time a new kind of file is committed (binary, JSON
   exported from the game repo, git-log output, images), show the user its contents
   first. Tracked files never contain absolute local paths, email addresses or other

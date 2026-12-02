@@ -59,8 +59,8 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
-- 12-03　Ported the backlog board from the game project (`npm run board`), English UI, tags `[look] [do] [live] [ask]`
-- 12-03　Decided the URL scheme: both languages prefixed, `/` defaults to Traditional Chinese
-- 12-03　GitHub repo created (public), first push; Secret Protection and push protection on
-- 12-03　Commit author email set to GitHub noreply; pre-commit hook enforces it; GitHub "Keep my email addresses private" on
-- 12-03　Project scaffold: React Router 8 static prerender, lint, `npm run check`, pre-commit hook, CLAUDE.md, licenses
+- 12-03 Ported the backlog board from the game project (`npm run board`), English UI, tags `[look] [do] [live] [ask]`
+- 12-03 Decided the URL scheme: both languages prefixed, `/` defaults to Traditional Chinese
+- 12-03 GitHub repo created (public), first push; Secret Protection and push protection on
+- 12-03 Commit author email set to GitHub noreply; pre-commit hook enforces it; GitHub "Keep my email addresses private" on
+- 12-03 Project scaffold: React Router 8 static prerender, lint, `npm run check`, pre-commit hook, CLAUDE.md, licenses

@@ -16,6 +16,7 @@
 /CLAUDE.local.md
 /.claude/settings.local.json
 /.claude/handoff/
+/.claude/drafts/
 /tools/local.config.json
 
 # OS and editor junk
