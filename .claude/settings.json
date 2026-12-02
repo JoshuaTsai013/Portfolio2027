@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git grep:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm run typecheck:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run check:*)",
+      "Bash(npm run preview:*)",
+      "PowerShell(git status:*)",
+      "PowerShell(git diff:*)",
+      "PowerShell(git log:*)",
+      "PowerShell(git show:*)",
+      "PowerShell(npm run check:*)"
+    ],
+    "deny": [
+      "Read(./.env*)",
+      "Read(./.dev.vars*)",
+      "Edit(./.env*)",
+      "Edit(./.dev.vars*)",
+      "Bash(wrangler deploy:*)",
+      "Bash(wrangler pages deploy:*)",
+      "Bash(npx wrangler deploy:*)",
+      "Bash(npx wrangler pages deploy:*)",
+      "Bash(git push * production*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "PowerShell(wrangler deploy:*)",
+      "PowerShell(wrangler pages deploy:*)",
+      "PowerShell(npx wrangler deploy:*)",
+      "PowerShell(npx wrangler pages deploy:*)",
+      "PowerShell(git push * production*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)"
+    ]
+  }
+}

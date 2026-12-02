@@ -1,0 +1,55 @@
+#!/bin/sh
+# Blocks commits that would leak something into this PUBLIC repo's history.
+# Git history cannot be taken back once pushed, so this runs before every commit.
+# Installed by `npm install` (tools/install-hooks.mjs sets core.hooksPath).
+
+MAX_BYTES=5242880 # 5 MB: asset budget, well under Cloudflare Pages' 25 MiB file limit
+status=0
+
+fail() {
+  echo "pre-commit: $1" >&2
+  status=1
+}
+
+# The author email is recorded in every commit and is public once pushed.
+email=$(git config user.email)
+case "$email" in
+  *@users.noreply.github.com) ;;
+  *) echo "pre-commit: user.email is '$email', not a GitHub noreply address. Set it with: git config user.email <id>+<user>@users.noreply.github.com" >&2
+     exit 1 ;;
+esac
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+# Paths read line by line so names with spaces survive.
+echo "$staged" | {
+  inner=0
+  while IFS= read -r path; do
+    case "$path" in
+      .env.example) ;;
+      .env | .env.* | */.env | */.env.* | .dev.vars* | */.dev.vars*)
+        echo "pre-commit: secrets file staged: $path" >&2; inner=1 ;;
+      CLAUDE.local.md | .claude/settings.local.json | .claude/handoff/* | tools/local.config.json)
+        echo "pre-commit: machine-local file staged: $path" >&2; inner=1 ;;
+    esac
+
+    size=$(git cat-file -s ":$path" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+      echo "pre-commit: $path is $size bytes (limit $MAX_BYTES). Source assets belong outside the repo." >&2
+      inner=1
+    fi
+  done
+  exit $inner
+} || status=1
+
+# Absolute Windows user paths (e.g. a drive letter followed by \Users\) in staged text.
+if git diff --cached -U0 --no-color -- . ':(exclude).githooks/pre-commit' \
+  | grep -E '^\+' | grep -qiE '[a-z]:(\\\\|\\|/)users(\\\\|\\|/)'; then
+  fail "staged changes contain an absolute user path. Move it to tools/local.config.json or CLAUDE.local.md."
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo "pre-commit: commit blocked. Unstage with: git restore --staged <path>" >&2
+fi
+exit $status

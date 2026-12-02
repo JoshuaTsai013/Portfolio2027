@@ -1,0 +1,25 @@
+# Dependencies and build output
+/node_modules/
+/.react-router/
+/build/
+/dist/
+
+# Secrets: never commit (the pre-commit hook also blocks these)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+/.wrangler/
+
+# Machine-local files: absolute paths, private links, personal settings
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/handoff/
+/tools/local.config.json
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
