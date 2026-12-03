@@ -85,6 +85,7 @@ worse than none — propose a fix instead of skipping it silently.
 | Anything touching the game project or source assets | `CLAUDE.local.md` |
 | Writing about SkyFall | `CLAUDE.local.md` § where game facts come from |
 | Adding a page | Add it to `PAGES` in `app/site.ts` (prerender list) and `app/routes.ts`; its `title`/`description` keys to both locale files; long text as paired MDX under `app/content/` |
+| Adding a dev note | Its slug to `NOTES` in `app/site.ts`; `notes.items.<slug>` keys (title, description, tag, date, status, media) to both locale files; body as `app/content/notes/<slug>.<lang>.mdx` |
 
 ## Load-bearing invariants
 
@@ -99,13 +100,17 @@ These break silently and surface later.
   browsers cache 301s. No automatic redirect by browser language; offer a "switch
   language" banner instead. `<html lang>` is `en` / `zh-Hant-TW`; every page links its
   counterpart with `hreflang`, plus `x-default` pointing at `/`.
-- **Site map (decided 2026-12-03).** Paths under each language prefix:
-  `/` home (video, three role cards, key numbers) · `/skyfall/` overview with the
-  project timeline (2024 team SkyFALL → SkyfallV1 → NetworkSkyFall) ·
-  `/skyfall/design/` game design · `/skyfall/tech-art/` technical art (incl. CanvasLook,
-  VFX, modeling, model viewer) · `/skyfall/engineering/` Unity/gameplay engineering ·
-  `/lab/` + `/lab/<slug>/` · `/work/` · `/about/` · `/at-a-glance/` (one printable
-  text page with a skill → evidence table). Slugs name the content, never a number.
+- **Site map (revised 2026-12-04: game first, not role pages).** Paths under each
+  language prefix: `/` home (video, a line about the user, entry points) ·
+  `/co-op-game/` the co-op game introduced like a game page (tagline, trailer, feature
+  blocks, a "how it came to be" timeline: 2024 team SkyFALL → SkyfallV1 → the co-op game)
+  · `/co-op-game/notes/` + `/co-op-game/notes/<slug>/` first-person dev notes, tagged
+  design / art / code · `/skyfall/` the 2024 team project on its own, team credited ·
+  `/lab/` + `/lab/<slug>/` · `/work/` · `/about/` · `/at-a-glance/` (one printable text
+  page with a skill → evidence table; the only page written for recruiters). The co-op
+  game gets a new name, separate from the team SkyFALL; `co-op-game` (`GAME` in
+  `app/site.ts`) is a placeholder slug to replace before launch. Slugs name the content,
+  never a number.
 - **Credit the team.** In the 2024 SkyFALL, models, character animation and UI
   graphic source assets were made by teammates; only Unity work, level design,
   version control and system integration were the user's. Never present team assets

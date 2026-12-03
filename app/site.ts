@@ -17,11 +17,40 @@ export function isLang(value: unknown): value is Lang {
 }
 
 /**
+ * Slug of the co-op game's page. "co-op-game" is a placeholder until the game has its new
+ * name (kept apart from the 2024 team SkyFALL); settle it before launch, since a changed
+ * URL needs a redirect afterwards.
+ */
+export const GAME = "co-op-game";
+
+/** Dev notes about the game, oldest first. Each has `content/notes/<slug>.<lang>.mdx`. */
+export const NOTES = ["route-pacing", "weapon-upgrades", "plug-ins", "hammer"] as const;
+export type Note = (typeof NOTES)[number];
+
+export function isNote(value: unknown): value is Note {
+  return typeof value === "string" && (NOTES as readonly string[]).includes(value);
+}
+
+/**
  * Pages that exist in every language, as paths under the language prefix. "" is the
  * language's home. Every path ends with "/" so links match the prerendered folders.
  */
-export const PAGES = ["", "skyfall/design/", "about/", "at-a-glance/"] as const;
-export type Page = (typeof PAGES)[number];
+export type Page =
+  | ""
+  | `${typeof GAME}/`
+  | `${typeof GAME}/notes/`
+  | `${typeof GAME}/notes/${Note}/`
+  | "about/"
+  | "at-a-glance/";
+
+export const PAGES: readonly Page[] = [
+  "",
+  `${GAME}/`,
+  `${GAME}/notes/`,
+  ...NOTES.map((note) => `${GAME}/notes/${note}/` as const),
+  "about/",
+  "at-a-glance/",
+];
 
 export function pagePath(lang: Lang, page: Page): string {
   return `/${lang}/${page}`;

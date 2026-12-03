@@ -2,11 +2,12 @@ import { NavLink } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { LanguageSwitch } from "~/components/language";
-import { pagePath, type Lang, type Page } from "~/site";
+import { GAME, pagePath, type Lang, type Page } from "~/site";
 
 const NAV: { page: Page; key: string }[] = [
   { page: "", key: "nav.home" },
-  { page: "skyfall/design/", key: "nav.design" },
+  { page: `${GAME}/`, key: "nav.game" },
+  { page: `${GAME}/notes/`, key: "nav.notes" },
   { page: "about/", key: "nav.about" },
   { page: "at-a-glance/", key: "nav.atAGlance" },
 ];
@@ -19,7 +20,7 @@ export function SiteHeader({ lang }: { lang: Lang }) {
         <ul>
           {NAV.map(({ page, key }) => (
             <li key={page}>
-              <NavLink to={pagePath(lang, page)} end={page === ""}>
+              <NavLink to={pagePath(lang, page)} end={page === "" || page === `${GAME}/`}>
                 {t(key)}
               </NavLink>
             </li>

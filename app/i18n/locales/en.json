@@ -6,7 +6,8 @@
   "nav": {
     "label": "Main",
     "home": "Home",
-    "design": "Game design",
+    "game": "The game",
+    "notes": "Dev notes",
     "about": "About",
     "atAGlance": "At a glance",
     "language": "Language"
@@ -20,19 +21,123 @@
     "title": "Home",
     "description": "Portfolio home (layout draft).",
     "heroPlaceholder": "Home video goes here (to be recorded)",
-    "rolesHeading": "Three directions",
-    "roleDesign": "Game design",
-    "roleTechArt": "Technical art",
-    "roleEngineering": "Unity engineering",
+    "entriesHeading": "Start here",
+    "entryGame": "Co-op mech game",
+    "entryNotes": "Dev notes",
+    "entryLab": "Lab",
     "comingSoon": "Coming soon"
   },
-  "design": {
-    "title": "Game design",
-    "description": "Game design in SkyFall: the loop, the numbers and what changed after playtests (layout draft).",
-    "loopHeading": "Game loop",
-    "loopPlaceholder": "Loop diagram goes here",
-    "decisionsHeading": "Design decisions",
-    "playtestsHeading": "Playtests and changes"
+  "game": {
+    "name": "Co-op mech game (working title)",
+    "title": "Co-op mech game (working title)",
+    "description": "A co-op mech game for up to four players: break a boss's parts, craft weapons from what you salvage, and build a way to play that is your own.",
+    "tagline": "A co-op mech game for up to four players: break a boss's parts, craft weapons from what you salvage, and build a way to play that is your own.",
+    "trailerPlaceholder": "Trailer goes here (to be recorded)",
+    "featuresHeading": "Features",
+    "historyHeading": "How this game came to be",
+    "notesLink": "Dev notes: how these designs were decided",
+    "features": {
+      "coop": {
+        "label": "CO-OP",
+        "title": "Up to four pilots",
+        "body": "Play online with up to four players, or alone. Everyone's loot goes into their own save, so nobody has to fight over it, and veterans lose nothing by playing with newcomers.",
+        "media": "Footage: four mechs leaving the launch bay together"
+      },
+      "salvage": {
+        "label": "SALVAGE",
+        "title": "Break the parts, or finish it off?",
+        "body": "Every weapon and every track on a boss can be destroyed on its own. A broken part stops firing, burns to a blackened wreck and drops salvage for the whole squad. While a part is intact, only some of your damage reaches the boss's main health bar: kill it too fast and you leave the salvage behind.",
+        "media": "Footage: a main gun shot to pieces and swapped for a burnt wreck"
+      },
+      "boss": {
+        "label": "BOSS",
+        "title": "Every fight is different",
+        "body": "Two dieselpunk giants: BossVV, with a dozer blade, folding arms and a charging ram, and BossHT, with four sets of tracks and a triple-barrelled cannon. The same boss can carry different weapons on every sortie; the contract card shows the odds, not the result. A third, six-legged boss is in development.",
+        "media": "Footage: BossVV charging; close-up of a contract card"
+      },
+      "loadout": {
+        "label": "LOADOUT",
+        "title": "Four triggers",
+        "body": "Four weapon slots, left hand, right hand, left shoulder and right shoulder, and all four triggers can fire at once. SMG, six-barrel Gatling, homing missiles, revolver grenade launcher, airburst flak, spike gun: each has its own mechanism, from spinning barrels to a turning cylinder to break-action reloads.",
+        "media": "Footage: four weapons firing at once; Gatling barrels spinning up"
+      },
+      "intercept": {
+        "label": "INTERCEPT",
+        "title": "Shoot it out of the sky",
+        "body": "Airburst flak detonates next to incoming shells and clears a whole volley; a shoulder-mounted AA gun shoots down missiles on its own. But the boss has its own AA gun, and your homing missiles may never arrive.",
+        "media": "Footage: airburst flak stopping a row of shells"
+      },
+      "approach": {
+        "label": "APPROACH",
+        "title": "Fight your way in",
+        "body": "Before the boss, the squad walks an approach route. The garrison is already at its posts, reinforcements walk in from afar, and enemies you leave behind come after you. Two routes: one across a suspension bridge, one up through a gorge by elevator.",
+        "media": "Footage: the gorge elevator lifting the whole squad"
+      },
+      "hangar": {
+        "label": "HANGAR",
+        "title": "A base, not a menu",
+        "body": "Between sorties you are back in the hangar: change your loadout, build and upgrade weapons at the workbench, draw plug-ins at the press and pick contracts at the war table. In co-op everyone shares the space, and you can watch your friends hammer their weapons.",
+        "media": "Footage: one player hammering at the workbench while another watches"
+      },
+      "plugins": {
+        "label": "PLUG-INS",
+        "title": "Every chip is a choice",
+        "body": "16 plug-in chips, up to two per weapon. One boss core buys one draw: the conveyor runs, you hit stop, and a hydraulic press stamps out the chip. Want the same chip on two weapons? You need two of them.",
+        "media": "Footage: the press stamping out a chip"
+      },
+      "look": {
+        "label": "LOOK",
+        "title": "Ink and watercolour",
+        "body": "A hand-drawn post-process over the whole screen: ink outlines on every edge, surfaces flattened into painted colour, then CRT scanlines on top. The interface is a 1980s amber terminal.",
+        "media": "Footage: the same shot with the look switched on and off"
+      }
+    }
+  },
+  "notes": {
+    "title": "Dev notes",
+    "description": "Dev notes on the co-op mech game: how the design was decided, what was tried and what changed.",
+    "intro": "How the design of this game was decided: what came up, how I thought about it, and what changed.",
+    "backToNotes": "All notes",
+    "backToGame": "Back to the game",
+    "tags": {
+      "design": "Design",
+      "art": "Art",
+      "code": "Code"
+    },
+    "items": {
+      "route-pacing": {
+        "title": "Pacing the approach route",
+        "description": "From ledge hopping to platforms and elevators, with a garrison that is there first and leftovers that follow you.",
+        "tag": "design",
+        "date": "2026-11",
+        "status": "Playable, parts still in testing",
+        "media": "Footage: the route from above, with the fights marked"
+      },
+      "weapon-upgrades": {
+        "title": "Weapon upgrades, costed in play time",
+        "description": "How many runs to max out a weapon? Pricing upgrades backwards from the length of a run, and salvage keyed to the part you break.",
+        "tag": "design",
+        "date": "2026-11",
+        "status": "Playable",
+        "media": "Footage: the upgrade table"
+      },
+      "plug-ins": {
+        "title": "Plug-ins instead of one-time research",
+        "description": "Mods became chips you own one by one, mostly without drawbacks, and boss cores got a purpose.",
+        "tag": "design",
+        "date": "2026-11",
+        "status": "Playable",
+        "media": "Footage: fitting two plug-ins to the same weapon"
+      },
+      "hammer": {
+        "title": "Watching a friend hammer",
+        "description": "Everyone sees the workbench hammer, a hammer button that does nothing else, and one pilot per bench.",
+        "tag": "design",
+        "date": "2026-11",
+        "status": "Playable",
+        "media": "Footage: two players at the workbench, one hammering, one watching"
+      }
+    }
   },
   "about": {
     "title": "About",

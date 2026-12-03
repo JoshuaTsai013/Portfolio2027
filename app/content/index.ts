@@ -3,7 +3,7 @@ import { createElement, type ComponentType } from "react";
 import type { Lang } from "~/site";
 
 // Long-form text lives in MDX, one file per language: `<name>.<lang>.mdx`, e.g.
-// design/intro.zh-tw.mdx + design/intro.en.mdx. `npm run check:i18n` fails when a pair
+// notes/hammer.zh-tw.mdx + notes/hammer.en.mdx. `npm run check:i18n` fails when a pair
 // is incomplete. Loaded eagerly while the site is small; switch to lazy imports when
 // content grows enough to matter for the bundle.
 const modules = import.meta.glob<{ default: ComponentType }>("./**/*.mdx", { eager: true });

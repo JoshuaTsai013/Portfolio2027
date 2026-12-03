@@ -1,16 +1,43 @@
-/* Layout draft: structure and readability only. The visual direction (colour, type,
-   the amber CRT idea from the brief) is still the user's call; keep tunable values here
-   as named variables. */
+/* Visual direction: "Field Manual" (chosen 2026-12-03). Paper background, ink text in a
+   proportional face for long reading; the game's amber CRT look appears only as accents:
+   small mono labels, numbers, and CRT frames around media (video, 3D, diagrams).
+   Every tunable value is a variable here. */
 
 :root {
+  /* Type */
   --font-body: system-ui, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-  --text: #1d1d1f;
-  --muted: #5f6368;
-  --line: #d0d4da;
-  --slot-bg: #eef0f3;
-  --link: #0b57d0;
-  --measure: 70ch;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", "Microsoft JhengHei", monospace;
+  --size-body: 1.0625rem;
+  --size-label: 0.75rem;
+  --label-tracking: 0.12em;
+  --feature-label-tracking: 0.35em;
+
+  /* Paper and ink */
+  --paper: #f3efe6;
+  --paper-deep: #e9e3d6;
+  --text: #1c1b19;
+  --muted: #5c574d;
+  --line: #c9c1b0;
+  --rule: #1c1b19;
+  --link: #1c1b19;
+  --link-underline: #b36b00;
+
+  /* Amber accent on paper (dark enough for small text: about 4.8:1 on --paper) */
+  --accent: #9a5a00;
+
+  /* CRT frame (media slots): the game's HUD colours */
+  --crt-bg: #15120d;
+  --crt-amber: #ffb000;
+  --crt-amber-dim: #a87400;
+  --crt-glow: 0 0 6px rgb(255 176 0 / 0.55);
+  --crt-scanline: rgb(0 0 0 / 0.28);
+  --crt-scanline-gap: 3px;
+  --crt-radius: 14px;
+
+  /* Layout */
+  --measure: 68ch;
   --gap: 1.5rem;
+  --page-width: 72rem;
 }
 
 *,
@@ -22,16 +49,47 @@
 body {
   margin: 0;
   font-family: var(--font-body);
+  font-size: var(--size-body);
   color: var(--text);
-  line-height: 1.6;
+  background: var(--paper);
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin-block: 1.5rem 1rem;
+}
+
+h2 {
+  margin-top: 3rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--rule);
 }
 
 a {
   color: var(--link);
+  text-decoration-color: var(--link-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 main {
-  max-width: 72rem;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: var(--gap);
 }
@@ -43,8 +101,18 @@ main {
 .skip-link:focus {
   left: var(--gap);
   top: var(--gap);
-  background: #fff;
+  background: var(--paper);
   padding: 0.5rem 1rem;
+}
+
+/* HUD-style label: small mono caps in amber. Used for metadata and section tags. */
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .site-header {
@@ -54,18 +122,25 @@ main {
   justify-content: space-between;
   align-items: center;
   padding: 1rem var(--gap);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 3px double var(--rule);
 }
 .site-header ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.5rem 1.25rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
+.site-header a {
+  text-decoration: none;
+}
 .site-header a[aria-current="page"] {
   font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--link-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
 
 .lang-banner {
@@ -74,20 +149,44 @@ main {
   gap: 1rem;
   align-items: center;
   padding: 0.75rem var(--gap);
-  background: var(--slot-bg);
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--line);
 }
 
 .prose {
   max-width: var(--measure);
 }
 
+/* Media slot in a CRT frame: dark screen, amber text, scanlines. Real video and 3D go
+   inside the same frame later. */
 .slot {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 12rem;
-  border: 1px dashed var(--line);
-  background: var(--slot-bg);
-  color: var(--muted);
+  padding: var(--gap);
+  border-radius: var(--crt-radius);
+  border: 6px solid var(--text);
+  background: var(--crt-bg);
+  color: var(--crt-amber);
+  font-family: var(--font-mono);
+  text-shadow: var(--crt-glow);
+  text-align: center;
+  overflow: hidden;
+}
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--crt-scanline-gap) - 1px),
+    var(--crt-scanline) calc(var(--crt-scanline-gap) - 1px),
+    var(--crt-scanline) var(--crt-scanline-gap)
+  );
+  box-shadow: inset 0 0 3rem rgb(0 0 0 / 0.7);
 }
 .slot-video {
   aspect-ratio: 16 / 9;
@@ -102,10 +201,118 @@ main {
 }
 .role-card {
   border: 1px solid var(--line);
+  border-top: 3px solid var(--rule);
+  background: var(--paper-deep);
   padding: 1rem;
+}
+
+/* Game page: tagline, then feature blocks. Media and text side by side on wide screens,
+   alternating sides; stacked on narrow ones. */
+.tagline {
+  max-width: var(--measure);
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.features {
+  display: grid;
+  gap: 3rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.feature {
+  display: grid;
+  gap: 1rem 2rem;
+  align-items: center;
+}
+@media (min-width: 48rem) {
+  .feature {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feature:nth-child(even) > .slot {
+    order: 2;
+  }
+}
+.feature .slot {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+.feature-label {
+  margin: 0;
+  letter-spacing: var(--feature-label-tracking);
+}
+.feature h3 {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 1.4rem;
+}
+.feature-text p:last-child {
+  margin: 0;
+}
+
+/* Dev notes: index and single note. */
+.note-list {
+  max-width: var(--measure);
+  padding: 0;
+  list-style: none;
+}
+.note-list li {
+  margin-bottom: 2rem;
+}
+.note-list h2 {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  border: 0;
+  font-size: 1.35rem;
+}
+.note-list .label,
+.note-meta {
+  margin: 0;
+}
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1.5rem;
+}
+.note-meta .status {
+  border: 1px solid var(--accent);
+  padding: 0 0.4em;
+}
+.note h1 {
+  margin-top: 0.5rem;
+}
+.note .slot {
+  max-width: var(--measure);
+  margin-bottom: 1.5rem;
+}
+
+.more {
+  margin-top: 2.5rem;
 }
 
 .placeholder {
   color: var(--muted);
   font-style: italic;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .site-header nav,
+  .lang-switch,
+  .lang-banner,
+  .skip-link {
+    display: none;
+  }
+  .slot {
+    background: #fff;
+    color: var(--muted);
+    text-shadow: none;
+    border-width: 1px;
+  }
+  .slot::after {
+    display: none;
+  }
 }

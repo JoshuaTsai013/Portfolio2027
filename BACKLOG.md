@@ -20,17 +20,17 @@ edits it in place.
 
 ## Inbox
 
--
+- [ask] New name for the co-op game, to keep it apart from the 2024 team SkyFALL; replace the placeholder slug `co-op-game` (`GAME` in `app/site.ts`) and the working title in both locale files before launch
 
 ## In progress
 
--
+- First version (home, co-op game page, dev notes, about, at a glance): game page with 9 feature blocks and 4 notes done; next: about and at a glance — handoff first-version §3
 
 ## Waiting on you
 
 ### Look
 
--
+- [look] Game page `/zh-tw/co-op-game/` and notes `/zh-tw/co-op-game/notes/` (and `/en/`), desktop + mobile: the Field Manual look (variables at the top of `app/app.css`), the feature copy (keep all 9 blocks or cut to about 6?), the tagline, and the note wording
 
 ### Do outside the repo
 
@@ -48,10 +48,10 @@ edits it in place.
 
 ## Next batch (planned, your pick)
 
-- [ask] Visual direction for the site (the brief suggests the game's amber CRT look); the skeleton is deliberately plain
-- Game design page content: loop diagram, decision cards, playtest changes
-- Timeline content for `/skyfall/`: 2024 team SkyFALL (credit the team), SkyfallV1, NetworkSkyFall; screenshots from the old builds
-- Pick design-log entries for the site and rewrite them as first-person decision cards (no chat quotes)
+- Footage for the game page: trailer plus one clip per feature block (each slot names the shot it needs)
+- "How this game came to be" timeline on the game page (2024 team SkyFALL, SkyfallV1, the co-op game) and a separate `/skyfall/` page for the team project (credit the team); screenshots from the old builds
+- More dev notes from the local design-log draft (rest of section A, then B art and D code); first person, no chat quotes
+- Loop diagram, probably inside a note (source: the game repo's `docs/systems/game-loop.md`)
 - Asset pipeline: gltf-transform (Meshopt + KTX2) reading source assets via `tools/local.config.json`
 - Size-budget check per model, texture and JS chunk, added to `npm run check`
 - Install the 3D and animation stack when the first 3D page starts
@@ -66,6 +66,8 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-04 Site restructured game first: `/co-op-game/` game page (tagline, 9 feature blocks, media slots), `/co-op-game/notes/` with 4 first-person notes; role pages and `/skyfall/design/` removed; CLAUDE.md site map updated
+- 12-03 Visual direction "Field Manual": paper and ink, amber only for labels and numbers, CRT frames around media
 - 12-03 i18n and page skeleton: `/zh-tw/` + `/en/` routes, `/` 302, hreflang, language banner, react-i18next + paired MDX, `check:i18n`, 404 page, noindex until launch; first version = home, game design, about, at a glance
 
 - 12-03 Ported the backlog board from the game project (`npm run board`), English UI, tags `[look] [do] [live] [ask]`
