@@ -21,17 +21,23 @@ edits it in place.
 
 ## Inbox
 
+- [ask] About page intro: a few sentences in your own words on who you are and what you make (placeholder in `app/content/about/intro.<lang>.mdx`)
+- [ask] About page "how I work": how much to say about working with AI, then the text (placeholder in `app/content/about/how-i-work.<lang>.mdx`)
+- [ask] About page contact: which channel to show (N7 keeps email addresses out of tracked files, so a mailto link needs another way, or use a profile link)
+- [ask] At a glance: which key numbers to show (recomputed from the game repo before launch), and whether to add a weapon-modeling row once the hand-modeled vs kit-generated wording is confirmed
 - [ask] New name for the co-op game, to keep it apart from the 2024 team SkyFALL; replace the placeholder slug `co-op-game` (`GAME` in `app/site.ts`) and the working title in both locale files before launch
 
 ## In progress
 
-- First version (home, co-op game page, dev notes, about, at a glance): game page with 9 feature blocks and 4 notes done; next: about and at a glance — `docs/handoff.md` §6
+- First version (home, co-op game page, dev notes, about, at a glance): game page with 9 feature blocks and 4 notes done; about and at a glance laid out with marked placeholders (branch `about-and-at-a-glance`), waiting on the [ask] items above — `docs/handoff.md` §6
 
 ## Waiting on you
 
 ### Look
 
 - [look] Game page `/zh-tw/co-op-game/` and notes `/zh-tw/co-op-game/notes/` (and `/en/`), desktop + mobile: the Field Manual look (variables at the top of `app/app.css`), the feature copy (keep all 9 blocks or cut to about 6?), the tagline, and the note wording
+
+- [look] About `/zh-tw/about/` and at a glance `/zh-tw/at-a-glance/` (and `/en/`), desktop + mobile + print preview: the six skill rows and their wording, the evidence links (feature anchors `#feature-<id>` on the game page)
 
 ### Do outside the repo
 

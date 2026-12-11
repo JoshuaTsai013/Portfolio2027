@@ -141,11 +141,57 @@
   },
   "about": {
     "title": "About",
-    "description": "About me (layout draft)."
+    "description": "Who I am, what I make, how I work, and how to reach me.",
+    "workHeading": "What I make",
+    "workGame": "My co-op mech game, introduced the way a game introduces itself.",
+    "workNotes": "How the game's design was decided: what came up and what changed.",
+    "workGlance": "One printable page: each skill and where to see the proof.",
+    "howHeading": "How I work",
+    "contactHeading": "Contact",
+    "contactPlaceholder": "Contact details to come."
   },
   "atAGlance": {
     "title": "At a glance",
-    "description": "One page: each skill and the evidence for it (layout draft)."
+    "description": "One printable page: each skill, what it shows, and where to see the proof.",
+    "intro": "One page for a quick read. Each row names a skill, what it shows, and where to see the proof.",
+    "skillsHeading": "Skills and evidence",
+    "colSkill": "Skill",
+    "colShows": "What it shows",
+    "colEvidence": "Evidence",
+    "kindNote": "Dev note",
+    "kindFeature": "Game page",
+    "rows": {
+      "systems": {
+        "skill": "Game systems design",
+        "shows": "Weapon upgrades priced from the length of a run, salvage tied to the part you break, and plug-in chips in place of one-time research."
+      },
+      "pacing": {
+        "skill": "Level and encounter pacing",
+        "shows": "An approach route with a garrison already in place, reinforcements from afar, and enemies left behind that follow the squad."
+      },
+      "coop": {
+        "skill": "Co-op multiplayer",
+        "shows": "Online play for up to four with loot saved per player, and a shared hangar where everyone sees a friend's workbench hammer."
+      },
+      "weapons": {
+        "skill": "Weapon gameplay",
+        "shows": "Four weapon slots that can fire at once, and flak and AA guns that shoot incoming shells and missiles out of the sky."
+      },
+      "look": {
+        "skill": "Stylised rendering",
+        "shows": "A hand-drawn post-process over the whole screen: ink outlines, painted colour and CRT scanlines."
+      },
+      "team": {
+        "skill": "Team project (2024 SkyFALL)",
+        "shows": "My part: Unity work, level design, version control and system integration. Models, character animation and UI art were made by teammates."
+      }
+    },
+    "pending": {
+      "team": "Team project page to come"
+    },
+    "numbersHeading": "Key numbers",
+    "numbersPlaceholder": "Recomputed from the game project right before launch.",
+    "aboutLink": "More about me"
   },
   "notFound": {
     "title": "Page not found",
