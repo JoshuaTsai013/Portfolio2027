@@ -61,6 +61,7 @@ edits it in place.
 - **Launch checklist:** set `LAUNCHED = true` in `app/site.ts` (drops `noindex`), build with `VITE_SITE_URL` for absolute canonical/hreflang URLs, recompute game numbers
 
 - **Data:** git-log reader (whitelisted fields only, no emails or names); weapon-data JSON schema + validator
+- **Game database** at `/co-op-game/database/` (after the first version ships; new route, so confirm the path first): weapons and plug-ins only at first; generated from the game's export, never hand-edited; only entries flagged public in the export appear (no unannounced bosses, no story); playable items only; stats as relative bars or labelled with the playtest build they come from; per-weapon three.js model viewer, with wireframe + turntable for the 7 hand-modeled weapons. The exporter lives in the game repo and is written by the game project's session (this repo only validates and renders)
 - **Video:** ffmpeg H.264 + AV1 encode script
 - **Phase 3:** @react-three/rapier, @react-three/xr
 
