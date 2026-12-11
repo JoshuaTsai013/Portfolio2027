@@ -296,6 +296,46 @@ main {
   font-style: italic;
 }
 
+/* About: the "what I make" cards reuse .role-cards; keep their text tight. */
+.role-card p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+/* At a glance: one printable skill -> evidence table. Scrolls sideways on narrow screens
+   instead of squeezing the columns. */
+.table-wrap {
+  overflow-x: auto;
+}
+.evidence {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+}
+.evidence th,
+.evidence td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.evidence thead th {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  color: var(--accent);
+  border-bottom: 2px solid var(--rule);
+}
+.evidence tbody th {
+  width: 22%;
+}
+.evidence ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media print {
   body {
     background: #fff;
@@ -314,5 +354,17 @@ main {
   }
   .slot::after {
     display: none;
+  }
+  .glance .table-wrap {
+    overflow: visible;
+  }
+  .glance .evidence {
+    min-width: 0;
+  }
+  .glance .evidence tr {
+    break-inside: avoid;
+  }
+  .glance h2 {
+    margin-top: 1.5rem;
   }
 }

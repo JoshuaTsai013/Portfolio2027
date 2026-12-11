@@ -32,7 +32,7 @@ export default function Game() {
         <h2 id="features">{t("game.featuresHeading")}</h2>
         <ul className="features">
           {FEATURES.map((id) => (
-            <li key={id} className="feature">
+            <li key={id} id={`feature-${id}`} className="feature">
               <div className="slot" role="img" aria-label={t(`game.features.${id}.media`)}>
                 {t(`game.features.${id}.media`)}
               </div>

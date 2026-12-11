@@ -141,11 +141,57 @@
   },
   "about": {
     "title": "關於我",
-    "description": "關於我（版型草稿）。"
+    "description": "我是誰、做些什麼、怎麼工作，以及聯絡方式。",
+    "workHeading": "我做的東西",
+    "workGame": "我的合作機甲遊戲，用遊戲自己的方式介紹它。",
+    "workNotes": "這款遊戲的設計是怎麼決定的：遇到什麼問題、改了什麼。",
+    "workGlance": "可列印的一頁：每項能力，以及在哪裡看得到證據。",
+    "howHeading": "我怎麼工作",
+    "contactHeading": "聯絡",
+    "contactPlaceholder": "聯絡方式準備中。"
   },
   "atAGlance": {
     "title": "快速瀏覽",
-    "description": "一頁看完：能力與對應的證據（版型草稿）。"
+    "description": "可列印的一頁：每項能力、它代表什麼，以及在哪裡看得到證據。",
+    "intro": "一頁快速看完。每一列是一項能力、它代表什麼，以及證據在哪裡。",
+    "skillsHeading": "能力與證據",
+    "colSkill": "能力",
+    "colShows": "代表什麼",
+    "colEvidence": "證據",
+    "kindNote": "開發筆記",
+    "kindFeature": "遊戲頁",
+    "rows": {
+      "systems": {
+        "skill": "遊戲系統設計",
+        "shows": "依一趟出擊的長度來訂武器升級成本、掉落素材對應被打壞的部位，以及用外掛晶片取代一次性研究。"
+      },
+      "pacing": {
+        "skill": "關卡與戰鬥節奏",
+        "shows": "一條進攻路線：守軍先就定位、援軍從遠處走來，被留下的敵人會追上小隊。"
+      },
+      "coop": {
+        "skill": "合作多人",
+        "shows": "最多四人連線，戰利品各自存檔；共用的機庫裡，每個人都看得到朋友在工作台敲槌。"
+      },
+      "weapons": {
+        "skill": "武器玩法",
+        "shows": "四個武器槽可以同時開火，空爆彈與防空砲能把飛來的砲彈和飛彈打下來。"
+      },
+      "look": {
+        "skill": "風格化渲染",
+        "shows": "覆蓋全畫面的手繪後處理：墨線描邊、色塊上色，再加上 CRT 掃描線。"
+      },
+      "team": {
+        "skill": "團隊專案（2024 SkyFALL）",
+        "shows": "我負責 Unity 開發、關卡設計、版本控制與系統整合；模型、角色動畫與 UI 美術由隊友製作。"
+      }
+    },
+    "pending": {
+      "team": "團隊專案頁準備中"
+    },
+    "numbersHeading": "關鍵數字",
+    "numbersPlaceholder": "上線前依遊戲專案重新統計。",
+    "aboutLink": "更多關於我"
   },
   "notFound": {
     "title": "找不到這一頁",
