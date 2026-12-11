@@ -1,8 +1,9 @@
 # Backlog
 
 The single source of progress: everything unfinished or owed lives here, one item
-per line. Details live in linked handoffs (`.claude/handoff/`, local only) or
-Claude's memory (marked `mem:`). This file is public: write accordingly.
+per line. Details live in `docs/handoff.md` (public), local handoffs
+(`.claude/handoff/`, local only) or Claude's memory (marked `mem:`). This file is
+public: write accordingly.
 
 **How to use**
 - Drop anything into "Inbox": one line, no ordering.
@@ -24,7 +25,7 @@ edits it in place.
 
 ## In progress
 
-- First version (home, co-op game page, dev notes, about, at a glance): game page with 9 feature blocks and 4 notes done; next: about and at a glance — handoff first-version §3
+- First version (home, co-op game page, dev notes, about, at a glance): game page with 9 feature blocks and 4 notes done; next: about and at a glance — `docs/handoff.md` §6
 
 ## Waiting on you
 
