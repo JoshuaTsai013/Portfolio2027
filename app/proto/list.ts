@@ -25,14 +25,18 @@ export const PROTO_SUMMARY: Record<Proto, string> = {
 // Hangar tour stops: anchor names in hangar.glb (cam_<id> looks at interact_<id>).
 export const HANGAR_STOPS = ["Rack1", "Upgrade", "Plugin", "Terminal", "Launch", "Fab", "Workshop", "Table"];
 
-// Take-apart loadouts. Player mech sockets: socket_<slot> in player.glb. Which weapon fits
-// which socket is a guess for the prototype (BACKLOG [ask]).
+// Take-apart loadouts. Rule from the user: every muzzle points forward; hand weapons hang
+// below a connector on top and attach straight to the hand; pod weapons sit on a connector
+// underneath, on the shoulder. Which weapon is which is inferred from the models (hand
+// weapons lie below their root, pod weapons above it), not read from the game (BACKLOG [ask]).
+export const HAND_WEAPONS = ["smg", "dmr_index2", "gatling6"];
+export const POD_WEAPONS = ["flak", "mg_gatling3", "missile_homing", "sniper_pod"];
 export const MECH_SLOTS = ["WeaponL", "WeaponR", "BackL", "BackR"] as const;
 export type MechSlot = (typeof MECH_SLOTS)[number];
 export const MECH_LOADOUTS: Record<MechSlot, string>[] = [
-  { WeaponL: "smg", WeaponR: "gatling6", BackL: "missile_homing", BackR: "sniper_pod" },
-  { WeaponL: "dmr_index2", WeaponR: "mg_gatling3", BackL: "sniper_pod", BackR: "missile_homing" },
-  { WeaponL: "flak", WeaponR: "smg", BackL: "missile_homing", BackR: "missile_homing" },
+  { WeaponL: "gatling6", WeaponR: "dmr_index2", BackL: "missile_homing", BackR: "sniper_pod" },
+  { WeaponL: "smg", WeaponR: "gatling6", BackL: "flak", BackR: "mg_gatling3" },
+  { WeaponL: "dmr_index2", WeaponR: "smg", BackL: "missile_homing", BackR: "missile_homing" },
 ];
 
 // Boss mounts: hp_<slot> in boss_ht.glb; each weapon package lists the slots it fits.

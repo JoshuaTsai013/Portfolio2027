@@ -8,9 +8,10 @@ import { BOSS_LOADOUTS, MECH_LOADOUTS, TAKEAPART_STEPS, type Step } from "./list
 import { readProgress } from "./scroll";
 import { SURFACE, weaponSrc } from "./weapon";
 
-// The player mech and the boss, each with weapons on its real sockets/mounts (zero offset,
-// the in-game way). Scrolling pulls every part outwards and back, swaps the weapons per
-// loadout, and switches from the mech to the boss.
+// The player mech comes apart in 6 whole pieces: upper body, chassis and its 4 weapons.
+// Weapons follow the user's rule, muzzle forward (+Z, the way the mech faces): hand weapons
+// hang from the hand sockets, pod weapons sit on top of the shoulders. The boss keeps its
+// real mounts and comes apart part by part. Scrolling swaps loadouts and switches subject.
 const MECH = "/models/mech/player.glb";
 const BOSS = "/models/boss/boss_ht.glb";
 const bossWeaponSrc = (id: string) => `/models/boss/boss_ht_weapons/${id}.glb`;
@@ -75,6 +76,64 @@ function build(
   return { holder, slots, parts };
 }
 
+// Where pods sit: on top of each shoulder (centre of the shoulder mesh's top face). The
+// model's back sockets sit behind the torso in the rest pose, so they are not used.
+const SHOULDER_TOP: Record<string, Vector3> = {
+  BackL: new Vector3(0.565, 1.38, -0.06),
+  BackR: new Vector3(-0.565, 1.38, -0.06),
+};
+const CHASSIS_DROP = 0.2;
+const UPPER_LIFT = 0.35;
+
+/** The player mech as 6 pieces: chassis (the whole model), upper body (Waist) and 4 weapons. */
+function buildMech(model: Object3D, options: Record<string, string[]>, weapon: (id: string) => Object3D): Subject {
+  const root = model.clone(true);
+  root.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(root, true);
+  const radius = box.getBoundingSphere(new Sphere()).radius || 1;
+  // Measure in model space before the model moves under the centring group.
+  const parts: Part[] = [{ node: root, base: root.position.clone(), offset: new Vector3(0, -CHASSIS_DROP, 0) }];
+  const waist = root.getObjectByName("Waist");
+  if (waist?.parent) {
+    const from = waist.getWorldPosition(new Vector3());
+    const to = from.clone().add(new Vector3(0, CHASSIS_DROP + UPPER_LIFT, 0));
+    const parent = waist.parent;
+    parts.push({ node: waist, base: waist.position.clone(), offset: parent.worldToLocal(to).sub(parent.worldToLocal(from)) });
+  }
+  const mountAt = (slot: string) =>
+    SHOULDER_TOP[slot] ?? root.getObjectByName(`socket_${slot}`)?.getWorldPosition(new Vector3());
+  const mounts = Object.keys(options).map((slot) => [slot, mountAt(slot)] as const);
+
+  const body = new Group();
+  body.position.copy(box.getCenter(new Vector3())).negate();
+  body.add(root);
+  const holder = new Group();
+  holder.add(body);
+  holder.scale.setScalar(0.85 / radius);
+
+  const slots: Subject["slots"] = [];
+  for (const [slot, at] of mounts) {
+    if (!at) continue;
+    const ids = options[slot];
+    const side = Math.sign(at.x) || 1;
+    const pod = slot in SHOULDER_TOP;
+    const wrapper = new Group();
+    wrapper.position.copy(at);
+    body.add(wrapper);
+    const list = ids.map((id) => {
+      const node = weapon(id).clone(true);
+      node.scale.setScalar(0.0001);
+      node.visible = false;
+      wrapper.add(node);
+      return { id, node };
+    });
+    slots.push({ slot, options: list });
+    const offset = pod ? new Vector3(side * 0.3, UPPER_LIFT + 0.45, -0.1) : new Vector3(side * 0.5, 0.05, 0.3);
+    parts.push({ node: wrapper, base: wrapper.position.clone(), offset });
+  }
+  return { holder, slots, parts };
+}
+
 function optionsFor(loadouts: Record<string, string>[]): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const l of loadouts) for (const [slot, id] of Object.entries(l)) out[slot] = [...new Set([...(out[slot] ?? []), id])];
@@ -111,7 +170,7 @@ function TakeApart() {
       return copy;
     };
     return {
-      mech: build(byUrl.get(MECH)!, (s) => `socket_${s}`, optionsFor(MECH_LOADOUTS), mechWeapon),
+      mech: buildMech(byUrl.get(MECH)!, optionsFor(MECH_LOADOUTS), mechWeapon),
       boss: build(byUrl.get(BOSS)!, (s) => `hp_${s}`, optionsFor(BOSS_LOADOUTS), (id) => byUrl.get(bossWeaponSrc(id))!),
     };
   }, [gltfs]);
