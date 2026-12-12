@@ -1,6 +1,6 @@
 # Blender side of `npm run models` for the kit-built assets in assets.json: the hangar, the
-# player mech chassis and the boss with its weapon packages. (The seven hand-modelled weapons
-# go through export_weapons.py.)
+# current player mech, Boxy (body + three chassis) and the boss with its weapon packages.
+# (The seven hand-modelled weapons go through export_weapons.py.)
 #
 # Run by tools/models/build-models.mjs, never by hand:
 #   blender -b --factory-startup <file.blend> --python export_kit.py -- <assets.json> <job> <out dir>
@@ -9,16 +9,19 @@
 #
 # What every job does before writing GLB:
 #   - Modifiers are applied in memory (bevel, triangulate, geometry nodes; armatures at rest).
-#   - No skins: a mesh deformed by an armature is frozen at the rest pose. The player mech's
-#     rigid-weighted meshes are split per bone instead (see mech()), so every moving part is a
-#     plain mesh under a node named after its bone and the site can move parts by moving nodes.
+#   - No skins: a mesh deformed by an armature is frozen at the rest pose. The player mechs'
+#     rigid-weighted meshes are split per bone instead (see rig_to_nodes()), so every moving
+#     part is a plain mesh under a node named after its bone and the site can move parts by
+#     moving nodes.
 #   - Collision shells, trigger volumes and anything hidden from render are left out.
 #   - Empties (mounts, muzzles, yaw/pitch stages, camera and stand anchors) are kept as nodes.
 #   - No vertex colours: in these files they are data channels for the game's shaders (wear
 #     masks), not paint. No textures, no UVs: materials go out as flat colour factors.
 #   - Custom properties are never exported: the files' properties hold local paths.
 import json
+import math
 import os
+import re
 import sys
 
 import bmesh
@@ -156,42 +159,50 @@ def hangar():
 
 
 # -------------------------------------------------------------------------------------------
-# mech: the current player mech (MechRig), rigid parts on bone nodes
+# Player mechs: a skinned rig becomes rigid parts on bone nodes
 # -------------------------------------------------------------------------------------------
-def mech():
-    rig = bpy.data.objects[job["root"]]
+def rig_to_nodes(rig, drop, merge_pattern=None):
+    """Replace the armature by one empty per bone (same names, rest pose) and split every
+    rigid-weighted mesh into one part per bone, parented to that bone's node. Bones whose name
+    matches merge_pattern (track links: one bone per link in the game) fold into their parent
+    bone, so a belt stays one part. Returns (root, {bone: node}, attached empties, parts)."""
     rig.data.pose_position = "REST"
     kids = list(rig.children_recursive)
-    drop = set()
-    for n in job["drop_subtrees"]:
-        drop.update(subtree(bpy.data.objects[n]))
     meshes = [o for o in kids if o.type == "MESH" and o not in drop]
     attached = [o for o in kids if o.type == "EMPTY" and o not in drop and o.parent == rig]
+    merge = re.compile(merge_pattern) if merge_pattern else None
 
-    # The bones that become nodes: every deform bone, plus any bone something hangs from.
+    def target(b):
+        while merge and merge.search(b.name) and b.parent is not None:
+            b = b.parent
+        return b
+
+    # The bones that become nodes: every deform bone, any bone something hangs from, and any
+    # bone others fold into.
     used = {o.parent_bone for o in attached if o.parent_type == "BONE"}
-    bones = [b for b in rig.data.bones if b.use_deform or b.name in used]
+    keep = {target(b).name for b in rig.data.bones if b.use_deform or b.name in used}
+    bones = [b for b in rig.data.bones if b.name in keep]
     bone_set = {b.name for b in bones}
+    names = sorted(bone_set)
 
     # Tag each vertex with its bone (rigid weights: the strongest group) before the modifiers
     # run, so the tag follows the bevel and geometry-nodes output.
     for o in meshes:
         groups = {g.index: g.name for g in o.vertex_groups}
         attr = o.data.attributes.new("_bone_id", "INT", "POINT")
-        names = sorted(bone_set)
         for v in o.data.vertices:
             best = max(v.groups, key=lambda g: g.weight, default=None)
             name = groups.get(best.group) if best else None
+            bone = rig.data.bones.get(name) if name else None
+            name = target(bone).name if bone else None
             if name not in bone_set:
                 raise RuntimeError("%s: vertex %d is weighted to %r, not a bone node" % (o.name, v.index, name))
             attr.data[v.index].value = names.index(name)
-        o["_bone_names"] = ",".join(names)
     realize(meshes)
 
-    keep_src = set(meshes) | set(attached)
     root_name = rig.name
     rig.name = "zz_src_rig"
-    free_names([root_name] + [b.name for b in bones], keep_src)
+    free_names([root_name] + names, set(meshes) | set(attached))
 
     root = bpy.data.objects.new(root_name, None)
     scene_coll.objects.link(root)
@@ -209,11 +220,27 @@ def mech():
     bpy.context.view_layer.update()
 
     for o in attached:
-        set_parent(o, nodes[o.parent_bone] if o.parent_type == "BONE" else root)
+        bone = rig.data.bones.get(o.parent_bone) if o.parent_type == "BONE" else None
+        set_parent(o, nodes[target(bone).name] if bone else root)
+
+    # Weapon sockets: in the game a weapon goes on a socket with zero offset, but that relies on
+    # Unity's FBX axis conversion. In Blender (and so in glTF, which keeps Blender's relations)
+    # a weapon sits under its socket turned about X; the kit's own preview weapons show it.
+    # Turn the socket by that much, so a weapon GLB goes on with zero offset on the site too.
+    turn = job.get("socket_turn")
+    if turn:
+        rot = Matrix.Rotation(math.radians(turn["x_deg"]), 4, "X")
+        for o in attached:
+            if not re.search(turn["pattern"], o.name):
+                continue
+            for w in (c for c in o.children if c not in drop):  # preview weapons must agree
+                diff = w.matrix_basis.to_3x3() - rot.to_3x3()
+                if max(abs(v) for row in diff for v in row) > 1e-4:
+                    raise RuntimeError("%s: preview %s is not turned %s deg about X" % (o.name, w.name, turn["x_deg"]))
+            o.matrix_world = o.matrix_world @ rot
 
     parts = []
     for o in meshes:
-        names = o["_bone_names"].split(",")
         me = o.data
         bm = bmesh.new()
         bm.from_mesh(me)
@@ -243,12 +270,65 @@ def mech():
             set_parent(part, nodes[names[bid]])
             parts.append(part)
         bm.free()
+    return root, nodes, attached, parts
 
+
+def part_counts(objs):
+    return {o.name: len(o.data.polygons) for o in objs if o.type == "MESH"}
+
+
+# mech: the current player mech (MechRig), all in one file.
+def mech():
+    rig = bpy.data.objects[job["root"]]
+    drop = set()
+    for n in job["drop_subtrees"]:
+        drop.update(subtree(bpy.data.objects[n]))
+    root, nodes, attached, parts = rig_to_nodes(rig, drop)
     objs = [root] + list(nodes.values()) + attached + parts
     info = export(objs, os.path.join(out_dir, job["file"]))
-    info["parts"] = {p.name: len(p.data.polygons) for p in parts}
-    info["source_triangles"] = sum(len(o.data.polygons) for o in meshes)
+    info["parts"] = part_counts(parts)
     return [info]
+
+
+# boxy: Boxy split at the game's leg/body interface (Waist). The chassis file is MechRoot,
+# Pelvis and everything under it except Waist, plus an empty socket_Waist where the body sits.
+# The body file is Waist and everything under it, moved so the seat is at its origin: put it
+# under socket_Waist with zero offset, the way a weapon goes under socket_WeaponL.
+def boxy():
+    rig = bpy.data.objects[job["root"]]
+    drop = set()
+    for c in job["drop_collections"]:
+        for o in bpy.data.collections[c].objects:
+            drop.update(subtree(o))
+    root, nodes, attached, parts = rig_to_nodes(rig, drop, job.get("merge_bones"))
+    cut = nodes[job["cut_bone"]]
+    seat = cut.matrix_world.translation.copy()
+    body = set(subtree(cut)) - drop
+    infos = []
+
+    free_names([job["seat_name"], job["body_root"]], set())
+    socket = bpy.data.objects.new(job["seat_name"], None)
+    scene_coll.objects.link(socket)
+    socket.parent = cut.parent
+    socket.matrix_world = Matrix.Translation(seat)
+    chassis = [o for o in subtree(root) if o not in body and o not in drop]  # socket_Waist included
+    info = export(chassis, os.path.join(out_dir, job["file"]))
+    info["parts"] = part_counts(chassis)
+    info["seat"] = [round(v, 4) for v in seat]
+    infos.append(info)
+
+    if job.get("body_file"):
+        broot = bpy.data.objects.new(job["body_root"], None)
+        scene_coll.objects.link(broot)
+        broot.matrix_world = Matrix.Translation(seat)
+        set_parent(cut, broot)
+        broot.matrix_world = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        objs = [broot] + [o for o in subtree(cut) if o not in drop]
+        info = export(objs, os.path.join(out_dir, job["body_file"]))
+        info["parts"] = part_counts(objs)
+        infos.append(info)
+    return infos
 
 
 # -------------------------------------------------------------------------------------------
@@ -297,5 +377,5 @@ def boss():
 
 
 os.makedirs(os.path.join(out_dir, job.get("weapon_dir", "")), exist_ok=True)
-result = {"hangar": hangar, "mech": mech, "boss": boss}[job["kind"]]()
+result = {"hangar": hangar, "mech": mech, "boxy": boxy, "boss": boss}[job["kind"]]()
 print("EXPORT_REPORT" + json.dumps(result))

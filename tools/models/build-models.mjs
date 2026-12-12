@@ -5,12 +5,12 @@
 // Machine-local paths (Blender, the source .blend files, the assets folder) come from
 // tools/local.config.json, which is gitignored:
 //   { "assets": "...", "blender": ".../blender.exe", "weaponsBlend": ".../weapons.blend",
-//     "hubBlend": "...", "bossBlend": "..." }
+//     "hubBlend", "bossBlend", "boxyLegsBlend", "boxyTrackABlend", "boxyTrackBBlend": "..." }
 // Raw exports go to <assets>/export/<job>/ (outside the repo); only the optimised files land here.
 //
 // Jobs:
 //   weapons  the seven hand-modelled weapons (weapons.json, export_weapons.py), full + base each
-//   hangar, mech, boss  kit-built models (assets.json, export_kit.py)
+//   hangar, mech, boxy_*, boss  kit-built models (assets.json, export_kit.py)
 //
 // Optimisation: dedup, prune, weld, then Meshopt compression (EXT_meshopt_compression, with
 // quantisation). No textures.
@@ -121,12 +121,17 @@ for (const id of jobs.filter((j) => j !== "weapons")) {
   for (const entry of report) {
     const isWeapon = job.weapon_dir && entry.file.startsWith(job.weapon_dir + "/");
     // A boss weapon package's root carries the mount slot(s) it fits, so the site can put it
-    // on hp_<slot> without a separate table.
+    // on hp_<slot> without a separate table. Other files get the job's "marks" (by node name):
+    // which chassis a file is, and what each swap point takes.
     const extras = isWeapon
       ? (_, node) => {
           if (node.getName() === entry.root) node.setExtras({ slots: entry.slots });
         }
-      : undefined;
+      : job.marks
+        ? (_, node) => {
+            if (job.marks[node.getName()]) node.setExtras(job.marks[node.getName()]);
+          }
+        : undefined;
     await optimise(join(raw, entry.file), `${job.dir}/${entry.file}`, isWeapon ? job.weapon_budget : job.budget, extras);
   }
 }

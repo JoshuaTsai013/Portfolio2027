@@ -1,5 +1,5 @@
 {
-  "comment": "Kit-built game models for the hangar tour and the take-apart/rebuild pages. Read by build-models.mjs and export_kit.py. 'blend' names a key in tools/local.config.json (local paths stay out of the repo). Files land in public/models/<dir>/.",
+  "comment": "Kit-built game models for the hangar tour and the take-apart/rebuild pages. Boxy: one body file plus one file per chassis, cut at Waist (the game's leg/body interface); \"marks\" are the only extras written to the GLB, by node name. Read by build-models.mjs and export_kit.py. 'blend' names a key in tools/local.config.json (local paths stay out of the repo). Files land in public/models/<dir>/.",
   "jobs": {
     "hangar": {
       "kind": "hangar",
@@ -7,10 +7,22 @@
       "dir": "hangar",
       "file": "hangar.glb",
       "root": "HUB",
-      "drop_groups": ["grp_Range", "grp_Volumes"],
-      "drop_collections": ["HUB_Range", "HUB_Collision", "HUB_Volume"],
-      "drop_name_contains": ["Range"],
-      "budget": { "fileKB": 3000, "triangles": 160000 }
+      "drop_groups": [
+        "grp_Range",
+        "grp_Volumes"
+      ],
+      "drop_collections": [
+        "HUB_Range",
+        "HUB_Collision",
+        "HUB_Volume"
+      ],
+      "drop_name_contains": [
+        "Range"
+      ],
+      "budget": {
+        "fileKB": 3000,
+        "triangles": 160000
+      }
     },
     "mech": {
       "kind": "mech",
@@ -18,8 +30,130 @@
       "dir": "mech",
       "file": "player.glb",
       "root": "MechRig",
-      "drop_subtrees": ["WPN_TestMissile"],
-      "budget": { "fileKB": 300, "triangles": 20000 }
+      "drop_subtrees": [
+        "WPN_TestMissile"
+      ],
+      "budget": {
+        "fileKB": 300,
+        "triangles": 20000
+      },
+      "socket_turn": {
+        "pattern": "^socket_(Weapon|Back)[LR]$",
+        "x_deg": -90
+      }
+    },
+    "boxy_legs": {
+      "kind": "boxy",
+      "blend": "boxyLegsBlend",
+      "dir": "boxy",
+      "file": "chassis_legs.glb",
+      "root": "MechRig",
+      "drop_collections": [
+        "WPN"
+      ],
+      "cut_bone": "Waist",
+      "seat_name": "socket_Waist",
+      "body_root": "BoxyBody",
+      "merge_bones": "_Link_\\d+$",
+      "marks": {
+        "MechRig": {
+          "chassis": "boxy_legs",
+          "class": "Legs"
+        },
+        "socket_Waist": {
+          "mount": "body"
+        },
+        "BoxyBody": {
+          "body": "boxy"
+        },
+        "socket_WeaponL": {
+          "mount": "hand",
+          "side": "L"
+        },
+        "socket_WeaponR": {
+          "mount": "hand",
+          "side": "R"
+        },
+        "socket_BackL": {
+          "mount": "back",
+          "side": "L"
+        },
+        "socket_BackR": {
+          "mount": "back",
+          "side": "R"
+        }
+      },
+      "budget": {
+        "fileKB": 400,
+        "triangles": 30000
+      },
+      "body_file": "body.glb",
+      "socket_turn": {
+        "pattern": "^socket_(Weapon|Back)[LR]$",
+        "x_deg": -90
+      }
+    },
+    "boxy_track_a": {
+      "kind": "boxy",
+      "blend": "boxyTrackABlend",
+      "dir": "boxy",
+      "file": "chassis_track_a.glb",
+      "root": "MechRig",
+      "drop_collections": [
+        "WPN"
+      ],
+      "cut_bone": "Waist",
+      "seat_name": "socket_Waist",
+      "body_root": "BoxyBody",
+      "merge_bones": "_Link_\\d+$",
+      "marks": {
+        "MechRig": {
+          "chassis": "track_a",
+          "class": "HeavyTracks"
+        },
+        "socket_Waist": {
+          "mount": "body"
+        }
+      },
+      "budget": {
+        "fileKB": 400,
+        "triangles": 30000
+      },
+      "socket_turn": {
+        "pattern": "^socket_(Weapon|Back)[LR]$",
+        "x_deg": -90
+      }
+    },
+    "boxy_track_b": {
+      "kind": "boxy",
+      "blend": "boxyTrackBBlend",
+      "dir": "boxy",
+      "file": "chassis_track_b.glb",
+      "root": "MechRig",
+      "drop_collections": [
+        "WPN"
+      ],
+      "cut_bone": "Waist",
+      "seat_name": "socket_Waist",
+      "body_root": "BoxyBody",
+      "merge_bones": "_Link_\\d+$",
+      "marks": {
+        "MechRig": {
+          "chassis": "track_b",
+          "class": "LightTracks"
+        },
+        "socket_Waist": {
+          "mount": "body"
+        }
+      },
+      "budget": {
+        "fileKB": 400,
+        "triangles": 30000
+      },
+      "socket_turn": {
+        "pattern": "^socket_(Weapon|Back)[LR]$",
+        "x_deg": -90
+      }
     },
     "boss": {
       "kind": "boss",
@@ -29,9 +163,18 @@
       "root": "BossHTJoined",
       "weapon_prefix": "BWPN_",
       "weapon_dir": "boss_ht_weapons",
-      "drop_prefixes": ["col_", "COL_"],
-      "budget": { "fileKB": 300, "triangles": 20000 },
-      "weapon_budget": { "fileKB": 80, "triangles": 5000 }
+      "drop_prefixes": [
+        "col_",
+        "COL_"
+      ],
+      "budget": {
+        "fileKB": 300,
+        "triangles": 20000
+      },
+      "weapon_budget": {
+        "fileKB": 80,
+        "triangles": 5000
+      }
     }
   }
 }
