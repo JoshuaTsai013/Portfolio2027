@@ -1,42 +1,39 @@
 // `npm run models`: source .blend -> raw GLB (Blender, headless) -> web GLB in public/models/.
+// `npm run models -- mech boss` runs only those jobs ("weapons" plus the job ids in assets.json).
 //
 // public/models/ is generated (N5): never edit it by hand, rerun this.
-// Machine-local paths (Blender, the source .blend, the assets folder) come from
+// Machine-local paths (Blender, the source .blend files, the assets folder) come from
 // tools/local.config.json, which is gitignored:
-//   { "assets": "...", "blender": ".../blender.exe", "weaponsBlend": ".../weapons.blend" }
-// Raw exports go to <assets>/export/weapons/ (outside the repo); only the optimised files land here.
+//   { "assets": "...", "blender": ".../blender.exe", "weaponsBlend": ".../weapons.blend",
+//     "hubBlend": "...", "bossBlend": "..." }
+// Raw exports go to <assets>/export/<job>/ (outside the repo); only the optimised files land here.
+//
+// Jobs:
+//   weapons  the seven hand-modelled weapons (weapons.json, export_weapons.py), full + base each
+//   hangar, mech, boss  kit-built models (assets.json, export_kit.py)
 //
 // Optimisation: dedup, prune, weld, then Meshopt compression (EXT_meshopt_compression, with
-// quantisation). No textures: the weapons are coloured by vertex colour.
-// Fails if a file or the total breaks the budget in weapons.json.
+// quantisation). No textures.
+// Fails if a file breaks its budget, or the weapons break their total.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";
 import { MeshoptDecoder, MeshoptEncoder } from "meshoptimizer";
 
 const HERE = "tools/models";
-const OUT = "public/models/weapons";
+const OUT = "public/models";
 
 const config = JSON.parse(readFileSync("tools/local.config.json", "utf8"));
-const spec = JSON.parse(readFileSync(join(HERE, "weapons.json"), "utf8"));
-const raw = join(config.assets, "export", "weapons");
-mkdirSync(raw, { recursive: true });
-mkdirSync(OUT, { recursive: true });
+const weaponSpec = JSON.parse(readFileSync(join(HERE, "weapons.json"), "utf8"));
+const assetSpec = JSON.parse(readFileSync(join(HERE, "assets.json"), "utf8"));
 
-console.log("Blender: exporting", spec.weapons.length, "weapons");
-const log = execFileSync(
-  config.blender,
-  ["-b", "--factory-startup", config.weaponsBlend, "--python", join(HERE, "export_weapons.py"), "--", join(HERE, "weapons.json"), raw],
-  { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-);
-const line = log.split(/\r?\n/).find((l) => l.startsWith("EXPORT_REPORT"));
-if (!line) {
-  console.error(log);
-  throw new Error("Blender export did not report back");
-}
+const allJobs = ["weapons", ...Object.keys(assetSpec.jobs)];
+const asked = process.argv.slice(2);
+for (const a of asked) if (!allJobs.includes(a)) throw new Error(`unknown job ${a}; jobs: ${allJobs.join(", ")}`);
+const jobs = asked.length ? asked : allJobs;
 
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
@@ -44,52 +41,98 @@ const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.encoder": MeshoptEncoder, "meshopt.decoder": MeshoptDecoder });
 
+// Triangles drawn, not stored: dedup() lets several nodes share one mesh, and each one draws it.
 function triangles(doc) {
   let n = 0;
-  for (const mesh of doc.getRoot().listMeshes())
-    for (const prim of mesh.listPrimitives()) {
+  for (const node of doc.getRoot().listNodes())
+    for (const prim of node.getMesh()?.listPrimitives() ?? []) {
       const idx = prim.getIndices();
       n += (idx ? idx.getCount() : prim.getAttribute("POSITION").getCount()) / 3;
     }
   return n;
 }
 
+function blender(blend, script, args) {
+  const log = execFileSync(config.blender, ["-b", "--factory-startup", blend, "--python", join(HERE, script), "--", ...args], {
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  const line = log.split(/\r?\n/).find((l) => l.startsWith("EXPORT_REPORT"));
+  if (!line) {
+    console.error(log);
+    throw new Error(`Blender (${script} ${args[1] ?? ""}) did not report back`);
+  }
+  return JSON.parse(line.slice(13));
+}
+
 const problems = [];
 const rows = [];
-let total = 0;
-for (const id of spec.weapons) {
-  for (const variant of ["full", "base"]) {
-    const name = `${id}.${variant}.glb`;
-    const doc = await io.read(join(raw, name));
-    await doc.transform(dedup(), prune({ keepLeaves: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
-    const root = doc.getRoot();
-    root.getAsset().generator = "portfolio2027 tools/models";
-    // Nothing from the .blend's custom properties may ship (they hold local paths); the only
-    // extra is the flag that tells the viewer a part was added by a generator, not by hand.
-    for (const prop of [root, ...root.listScenes(), ...root.listNodes(), ...root.listMeshes(), ...root.listMaterials()])
-      prop.setExtras({});
-    for (const node of root.listNodes())
-      if (spec.generated_suffixes.includes(node.getName().split("_").pop().replace(/\d+$/, "")))
-        node.setExtras({ generated: true });
-    const out = join(OUT, name);
-    await io.write(out, doc);
-    const kb = statSync(out).size / 1024;
-    const tris = triangles(doc);
-    total += kb;
-    rows.push({ file: name, kb: kb.toFixed(1), triangles: tris, rawKB: (statSync(join(raw, name)).size / 1024).toFixed(1) });
-    if (kb > spec.budget.fileKB) problems.push(`${name}: ${kb.toFixed(1)} KB > ${spec.budget.fileKB} KB`);
-    if (tris > spec.budget.triangles) problems.push(`${name}: ${tris} triangles > ${spec.budget.triangles}`);
+
+// Optimise one raw GLB into public/models/<rel>. setExtras(root, node) may add extras back.
+async function optimise(rawFile, rel, budget, setExtras) {
+  const doc = await io.read(rawFile);
+  await doc.transform(dedup(), prune({ keepLeaves: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+  const root = doc.getRoot();
+  root.getAsset().generator = "portfolio2027 tools/models";
+  // Nothing from the .blend's custom properties may ship (they hold local paths).
+  for (const prop of [root, ...root.listScenes(), ...root.listNodes(), ...root.listMeshes(), ...root.listMaterials()])
+    prop.setExtras({});
+  if (setExtras) for (const node of root.listNodes()) setExtras(root, node);
+  const out = join(OUT, rel);
+  mkdirSync(dirname(out), { recursive: true });
+  await io.write(out, doc);
+  const kb = statSync(out).size / 1024;
+  const tris = triangles(doc);
+  rows.push({ file: rel, kb: kb.toFixed(1), triangles: tris, nodes: root.listNodes().length, rawKB: (statSync(rawFile).size / 1024).toFixed(1) });
+  if (kb > budget.fileKB) problems.push(`${rel}: ${kb.toFixed(1)} KB > ${budget.fileKB} KB`);
+  if (tris > budget.triangles) problems.push(`${rel}: ${tris} triangles > ${budget.triangles}`);
+  if (/[a-z]:[\\/]+users[\\/]/i.test(readFileSync(out).toString("latin1"))) problems.push(`${rel}: contains an absolute local path`);
+  return kb;
+}
+
+const reports = {};
+
+if (jobs.includes("weapons")) {
+  const raw = join(config.assets, "export", "weapons");
+  mkdirSync(raw, { recursive: true });
+  console.log("Blender: exporting", weaponSpec.weapons.length, "weapons");
+  reports.weapons = blender(config.weaponsBlend, "export_weapons.py", [join(HERE, "weapons.json"), raw]);
+  let total = 0;
+  for (const id of weaponSpec.weapons)
+    for (const variant of ["full", "base"]) {
+      const name = `${id}.${variant}.glb`;
+      // The only extra on a weapon: the flag that tells the viewer a part was added by a
+      // generator, not by hand.
+      total += await optimise(join(raw, name), `weapons/${name}`, weaponSpec.budget, (_, node) => {
+        if (weaponSpec.generated_suffixes.includes(node.getName().split("_").pop().replace(/\d+$/, "")))
+          node.setExtras({ generated: true });
+      });
+    }
+  if (total > weaponSpec.budget.totalKB) problems.push(`weapons total ${total.toFixed(1)} KB > ${weaponSpec.budget.totalKB} KB`);
+}
+
+for (const id of jobs.filter((j) => j !== "weapons")) {
+  const job = assetSpec.jobs[id];
+  const raw = join(config.assets, "export", id);
+  mkdirSync(raw, { recursive: true });
+  console.log("Blender: exporting", id);
+  const report = blender(config[job.blend], "export_kit.py", [join(HERE, "assets.json"), id, raw]);
+  reports[id] = report;
+  for (const entry of report) {
+    const isWeapon = job.weapon_dir && entry.file.startsWith(job.weapon_dir + "/");
+    // A boss weapon package's root carries the mount slot(s) it fits, so the site can put it
+    // on hp_<slot> without a separate table.
+    const extras = isWeapon
+      ? (_, node) => {
+          if (node.getName() === entry.root) node.setExtras({ slots: entry.slots });
+        }
+      : undefined;
+    await optimise(join(raw, entry.file), `${job.dir}/${entry.file}`, isWeapon ? job.weapon_budget : job.budget, extras);
   }
 }
-for (const r of rows) {
-  const text = readFileSync(join(OUT, r.file)).toString("latin1");
-  if (/[a-z]:[\\/]+users[\\/]/i.test(text)) problems.push(`${r.file}: contains an absolute local path`);
-}
-if (total > spec.budget.totalKB) problems.push(`total ${total.toFixed(1)} KB > ${spec.budget.totalKB} KB`);
 
 console.table(rows);
-console.log(`total ${total.toFixed(1)} KB`);
-writeFileSync(join(raw, "report.json"), JSON.stringify({ blender: JSON.parse(line.slice(13)), rows }, null, 2));
+writeFileSync(join(config.assets, "export", "report.json"), JSON.stringify({ blender: reports, rows }, null, 2));
 if (problems.length) {
   console.error("Over budget:\n  " + problems.join("\n  "));
   process.exit(1);

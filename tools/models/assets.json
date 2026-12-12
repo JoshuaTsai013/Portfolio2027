@@ -1,0 +1,37 @@
+{
+  "comment": "Kit-built game models for the hangar tour and the take-apart/rebuild pages. Read by build-models.mjs and export_kit.py. 'blend' names a key in tools/local.config.json (local paths stay out of the repo). Files land in public/models/<dir>/.",
+  "jobs": {
+    "hangar": {
+      "kind": "hangar",
+      "blend": "hubBlend",
+      "dir": "hangar",
+      "file": "hangar.glb",
+      "root": "HUB",
+      "drop_groups": ["grp_Range", "grp_Volumes"],
+      "drop_collections": ["HUB_Range", "HUB_Collision", "HUB_Volume"],
+      "drop_name_contains": ["Range"],
+      "budget": { "fileKB": 3000, "triangles": 160000 }
+    },
+    "mech": {
+      "kind": "mech",
+      "blend": "weaponsBlend",
+      "dir": "mech",
+      "file": "player.glb",
+      "root": "MechRig",
+      "drop_subtrees": ["WPN_TestMissile"],
+      "budget": { "fileKB": 300, "triangles": 20000 }
+    },
+    "boss": {
+      "kind": "boss",
+      "blend": "bossBlend",
+      "dir": "boss",
+      "file": "boss_ht.glb",
+      "root": "BossHTJoined",
+      "weapon_prefix": "BWPN_",
+      "weapon_dir": "boss_ht_weapons",
+      "drop_prefixes": ["col_", "COL_"],
+      "budget": { "fileKB": 300, "triangles": 20000 },
+      "weapon_budget": { "fileKB": 80, "triangles": 5000 }
+    }
+  }
+}
