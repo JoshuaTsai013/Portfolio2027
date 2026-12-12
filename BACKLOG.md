@@ -62,6 +62,7 @@ edits it in place.
 
 -
 
+- [do] Rebuild `Mech/Boxy/Boxy.blend` in the game's kit folder: the saved file is older than v10 (narrower legs, still has `Nozzle.Side.L2/R2`), so the site exports the legged Boxy from `Boxy_anim.blend`, which matches the game
 - [ask] Wording for the hangar, player mech and boss models: unlike the 7 hand-modeled weapons, they were built by Blender kit scripts (`hub_kit`, `mech_kit`, `boss_kit`), with some hand edits (the hangar's stairs, collision and rack clamps). How should the site credit them?
 - [look] Boss mount `hp_FrontL` is tilted about 66 degrees in the source, so the weapon on it sits tilted when attached the in-game way (zero offset under the mount); check it against the game before the take-apart page relies on it
 
@@ -86,6 +87,7 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-13 Boxy models for the chassis swap: `boxy/body.glb` (body, arms, back pods; 235 KB) and one file per chassis, `chassis_legs.glb` (146 KB), `chassis_track_a.glb` (heavy tracks, 327 KB), `chassis_track_b.glb` (light tracks, 337 KB); the body goes under a chassis's `socket_Waist` with zero offset. Weapon sockets on both player mechs are now turned so a weapon GLB also goes on with zero offset (the first export needed a 90-degree turn)
 - 12-13 Game models for the hangar tour and take-apart pages: `hangar/hangar.glb` (warehouse hub without the range, 781 KB), `mech/player.glb` (current player mech, rigid parts per bone, 147 KB), `boss/boss_ht.glb` + 10 weapon packages in `boss/boss_ht_weapons/` (BossHT, 326 KB in all); `npm run models` now covers them via `assets.json` + `export_kit.py`
 - 12-12 Weapon GLBs committed: `public/models/weapons/`, 7 weapons x (`full`, `base`), 455 KB in all, approved by the user (N7)
 - 12-12 Weapon model pipeline: `npm run models` exports the 7 hand-modeled weapons from the Blender source (read-only, never saved) to Meshopt GLB; budget 150 KB per file, 1.5 MB total; strips all custom properties
