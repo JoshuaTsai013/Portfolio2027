@@ -1,4 +1,12 @@
-// What the 3D showcase on the game page loads. `null` shows a plain stand-in shape, labelled
-// as such, until a real model exists. Set it to the GLB's public path once the asset
-// pipeline has written it, e.g. "/models/<name>.glb" (public/models/ is generated, N5).
-export const SHOWCASE_MODEL: string | null = null;
+import spec from "../../../tools/models/weapons.json";
+
+// What the 3D showcase on the game page loads: the hand-modeled weapons listed in
+// tools/models/weapons.json, in that order, as written by `npm run models` (public/models/
+// is generated, N5). An empty list shows a plain stand-in shape, labelled as such.
+//
+// Only the `full` files are shown for now. The `base` files (hand-made meshes only) wait
+// on the BACKLOG [ask] about how to show the kit-generated trim and fitting parts.
+export const SHOWCASE_MODELS: readonly { id: string; src: string }[] = spec.weapons.map((id) => ({
+  id,
+  src: `/models/weapons/${id}.full.glb`,
+}));
