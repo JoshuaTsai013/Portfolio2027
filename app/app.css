@@ -435,3 +435,76 @@ main {
     margin-top: 1.5rem;
   }
 }
+
+/* Scroll-driven 3D prototypes (dev branch only; app/proto/). A fixed scene behind text
+   sections of one screen each. */
+.proto-list {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+.proto-list li {
+  margin-block: 1.25rem;
+}
+.proto-list li a {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.proto-list li p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+.proto {
+  position: relative;
+}
+.proto-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--crt-bg);
+}
+.proto-status {
+  margin: 0;
+  padding: 2rem;
+  color: var(--crt-amber);
+  font-family: var(--font-mono);
+}
+.proto-section {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 1.25rem;
+  pointer-events: none;
+}
+.proto-card {
+  max-width: 26rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--crt-amber-dim);
+  border-radius: 10px;
+  background: rgb(21 18 13 / 0.78);
+  color: var(--paper);
+  pointer-events: auto;
+}
+.proto-card h1,
+.proto-card h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--crt-amber);
+  font-family: var(--font-mono);
+  text-shadow: var(--crt-glow);
+}
+.proto-card p {
+  margin: 0;
+}
+.proto-card .label,
+.proto-card a {
+  color: var(--crt-amber-dim);
+}
+@media (min-width: 48rem) {
+  .proto-section {
+    align-items: center;
+    padding-left: 6vw;
+  }
+}

@@ -14,5 +14,8 @@ export default [
     route("about", "routes/about.tsx"),
     route("at-a-glance", "routes/at-a-glance.tsx"),
   ]),
+  // Scroll-driven 3D prototypes (dev branch only; see app/proto/list.ts).
+  route("proto", "routes/proto-index.tsx"),
+  route("proto/:name", "routes/proto.tsx"),
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

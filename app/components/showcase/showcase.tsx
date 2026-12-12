@@ -16,7 +16,7 @@ let cached: Support | null = null;
  * or less, gets the static frame instead (CLAUDE.md: low-end GPUs must still get a working
  * page). Computed once per page load.
  */
-function support(): Support {
+export function support(): Support {
   if (cached) return cached;
   let on: boolean;
   try {
@@ -30,7 +30,7 @@ function support(): Support {
   return cached;
 }
 
-const noSubscribe = () => () => {};
+export const noSubscribe = () => () => {};
 
 function reducedMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
