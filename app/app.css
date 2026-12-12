@@ -322,6 +322,21 @@ main {
 .showcase-bar .label {
   margin: 0;
 }
+.showcase-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.showcase-picker button {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+.showcase-picker button,
 .showcase-bar button {
   min-height: 44px;
   padding: 0 1rem;
@@ -332,6 +347,7 @@ main {
   border-radius: 4px;
   cursor: pointer;
 }
+.showcase-picker button[aria-pressed="true"],
 .showcase-bar button[aria-pressed="true"] {
   background: var(--text);
   color: var(--paper);

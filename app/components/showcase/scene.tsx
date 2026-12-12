@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Bounds, Center, OrbitControls, useGLTF } from "@react-three/drei";
 import { Mesh, type Material } from "three";
@@ -41,9 +41,12 @@ export default function Scene({ src, wireframe, spin }: { src: string | null; wi
       <hemisphereLight args={[PAPER, "#15120d", 1.2]} />
       <directionalLight position={[4, 6, 3]} intensity={2} />
       <directionalLight position={[-4, 2, -3]} intensity={0.8} color={AMBER} />
-      <Bounds fit clip observe margin={1.2}>
-        <Center>{src ? <Model src={src} wireframe={wireframe} /> : <StandIn wireframe={wireframe} />}</Center>
-      </Bounds>
+      {/* Suspends inside the canvas while a model loads; keyed by model so the camera refits. */}
+      <Suspense fallback={null}>
+        <Bounds key={src ?? "stand-in"} fit clip observe margin={1.2}>
+          <Center>{src ? <Model src={src} wireframe={wireframe} /> : <StandIn wireframe={wireframe} />}</Center>
+        </Bounds>
+      </Suspense>
       <OrbitControls makeDefault autoRotate={spin} autoRotateSpeed={1} enablePan={false} />
     </Canvas>
   );

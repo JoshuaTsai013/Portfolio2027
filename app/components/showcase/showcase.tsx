@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
-import { SHOWCASE_MODEL } from "./config";
+import { SHOWCASE_MODELS } from "./config";
 
 // three.js and React Three Fiber load only in the browser, in their own chunk, so pages
 // without the showcase and the prerendered HTML stay free of them.
@@ -38,7 +38,8 @@ function reducedMotion(): boolean {
 
 /**
  * The game page's model viewer: a turntable in a CRT frame that visitors can rotate and
- * zoom, with a wireframe toggle. Prerendered HTML shows the frame with a text caption;
+ * zoom, with a picker for the hand-modeled weapons and a wireframe toggle. Picker labels
+ * are the game's weapon ids until display names are decided (BACKLOG [ask]). Prerendered HTML shows the frame with a text caption;
  * the 3D scene replaces it after load on capable devices.
  */
 export function Showcase() {
@@ -46,7 +47,9 @@ export function Showcase() {
   const state = useSyncExternalStore(noSubscribe, support, () => "pending" as Support);
   const still = useSyncExternalStore(noSubscribe, reducedMotion, () => true);
   const [wireframe, setWireframe] = useState(false);
-  const standIn = SHOWCASE_MODEL === null;
+  const [current, setCurrent] = useState(0);
+  const model = SHOWCASE_MODELS[current];
+  const standIn = !model;
   const message = state === "off" ? t("game.showcase.off") : t("game.showcase.loading");
 
   return (
@@ -54,12 +57,23 @@ export function Showcase() {
       <div className="slot slot-model">
         {state === "on" ? (
           <Suspense fallback={<p className="showcase-status">{message}</p>}>
-            <Scene src={SHOWCASE_MODEL} wireframe={wireframe} spin={!still} />
+            <Scene src={model?.src ?? null} wireframe={wireframe} spin={!still} />
           </Suspense>
         ) : (
           <p className="showcase-status">{message}</p>
         )}
       </div>
+      {state === "on" && SHOWCASE_MODELS.length > 1 && (
+        <ul className="showcase-picker" aria-label={t("game.showcase.pick")}>
+          {SHOWCASE_MODELS.map(({ id }, i) => (
+            <li key={id}>
+              <button type="button" aria-pressed={i === current} onClick={() => setCurrent(i)}>
+                {id}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <div className="showcase-bar">
         <p className="label">{standIn ? t("game.showcase.standIn") : t("game.showcase.hint")}</p>
         {state === "on" && (

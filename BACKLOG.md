@@ -40,7 +40,8 @@ edits it in place.
 - [look] About `/zh-tw/about/` and at a glance `/zh-tw/at-a-glance/` (and `/en/`), desktop + mobile + print preview: the six skill rows and their wording, the evidence links (feature anchors `#feature-<id>` on the game page)
 - [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
-- [look] 3D showcase on the game page (branch `3d-viewer`): turntable in a CRT frame, drag to turn, wireframe toggle; stand-in shape until the first GLB is exported, then set `SHOWCASE_MODEL` in `app/components/showcase/config.ts`. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
+- [look] 3D showcase on the game page: the 7 weapons (`full` files) on a turntable in a CRT frame, a weapon picker, drag to turn, wireframe toggle. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
+- [ask] Weapon display names for the showcase picker (it shows the game's weapon ids for now), in both languages
 
 ### Do outside the repo
 

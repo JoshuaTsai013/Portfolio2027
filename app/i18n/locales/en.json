@@ -98,7 +98,8 @@
       "off": "The 3D view is off on this device.",
       "hint": "Drag to turn, pinch or scroll to zoom.",
       "standIn": "Stand-in shape: the real model goes here once it is exported.",
-      "wireframe": "Wireframe"
+      "wireframe": "Wireframe",
+      "pick": "Choose a weapon"
     }
   },
   "notes": {
