@@ -29,6 +29,7 @@ project.
 | Prerender check | `npm run check:prerender` | After build. Fails if a page has no visible text, or a language page has the wrong `<html lang>` or misses hreflang links |
 | **All checks** | `npm run check` | typecheck + lint + i18n + build + prerender check. Required by N3 |
 | Preview build | `npm run preview` | Serves `build/client` |
+| Weapon models | `npm run models` | Blender (headless) + gltf-transform: the weapons in `tools/models/weapons.json` to `public/models/weapons/`. Needs `tools/local.config.json` (local only); fails over the budget in `weapons.json` or if a file holds a local path |
 | Install git hook | `npm install` | `prepare` sets `core.hooksPath .githooks` |
 | Backlog board | `npm run board` | Kanban of BACKLOG.md at http://127.0.0.1:4747; edits the file in place. Test against a copy with `--file <copy>` |
 | Deploy | **Never.** | The user pushes `production` (N2) |

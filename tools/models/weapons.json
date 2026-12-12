@@ -1,0 +1,6 @@
+{
+  "comment": "The seven player weapons the user modelled by hand (ids as in the game's weapon registry). Read by build-models.mjs and export_weapons.py.",
+  "weapons": ["smg", "dmr_index2", "gatling6", "mg_gatling3", "sniper_pod", "flak", "missile_homing"],
+  "generated_suffixes": ["trim", "fitting"],
+  "budget": { "fileKB": 150, "totalKB": 1500, "triangles": 15000 }
+}

@@ -38,6 +38,8 @@ edits it in place.
 - [look] Game page `/zh-tw/co-op-game/` and notes `/zh-tw/co-op-game/notes/` (and `/en/`), desktop + mobile: the Field Manual look (variables at the top of `app/app.css`), the feature copy (keep all 9 blocks or cut to about 6?), the tagline, and the note wording
 
 - [look] About `/zh-tw/about/` and at a glance `/zh-tw/at-a-glance/` (and `/en/`), desktop + mobile + print preview: the six skill rows and their wording, the evidence links (feature anchors `#feature-<id>` on the game page)
+- [look] Weapon models for the 3D viewer: 7 hand-modeled weapons, each as `<id>.full.glb` (as in the game, 33-96 KB) and `<id>.base.glb` (hand-made meshes only, no modifiers, for wireframe, 7-23 KB); first binary files in the repo, so approve before they are committed (N7)
+- [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
 ### Do outside the repo
 
@@ -59,8 +61,8 @@ edits it in place.
 - "How this game came to be" timeline on the game page (2024 team SkyFALL, SkyfallV1, the co-op game) and a separate `/skyfall/` page for the team project (credit the team); screenshots from the old builds
 - More dev notes from the local design-log draft (rest of section A, then B art and D code); first person, no chat quotes
 - Loop diagram, probably inside a note (source: the game repo's `docs/systems/game-loop.md`)
-- Asset pipeline: gltf-transform (Meshopt + KTX2) reading source assets via `tools/local.config.json`
-- Size-budget check per model, texture and JS chunk, added to `npm run check`
+- Asset pipeline: KTX2 textures once a textured model is added (the weapons use vertex colour only)
+- Size-budget check per texture and JS chunk, added to `npm run check` (models have theirs in `npm run models`)
 - Install the 3D and animation stack when the first 3D page starts
 
 ## Later (idea pool)
@@ -74,6 +76,7 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-12 Weapon model pipeline: `npm run models` exports the 7 hand-modeled weapons from the Blender source (read-only, never saved) to Meshopt GLB; budget 150 KB per file, 1.5 MB total; strips all custom properties
 - 12-04 Site restructured game first: `/co-op-game/` game page (tagline, 9 feature blocks, media slots), `/co-op-game/notes/` with 4 first-person notes; role pages and `/skyfall/design/` removed; CLAUDE.md site map updated
 - 12-03 Visual direction "Field Manual": paper and ink, amber only for labels and numbers, CRT frames around media
 - 12-03 i18n and page skeleton: `/zh-tw/` + `/en/` routes, `/` 302, hreflang, language banner, react-i18next + paired MDX, `check:i18n`, 404 page, noindex until launch; first version = home, game design, about, at a glance
