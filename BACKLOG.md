@@ -41,6 +41,7 @@ edits it in place.
 - [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
 - [look] 3D showcase on the game page: the 7 weapons (`full` files) on a turntable in a CRT frame, a weapon picker, drag to turn, wireframe toggle. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
+- [ask] Weapon colours on the site: the GLBs' vertex colours are data channels for the game's shaders (red = barrels and fittings, blue = a 0-1 gradient), not paint, so the viewer shows a neutral grey. What do the channels mean in the game, and should the site show the in-game look (then it needs the game's colours or a matching material)?
 - [ask] Weapon display names for the showcase picker (it shows the game's weapon ids for now), in both languages
 
 ### Do outside the repo
