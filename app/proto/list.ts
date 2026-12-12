@@ -27,8 +27,8 @@ export const HANGAR_STOPS = ["Rack1", "Upgrade", "Plugin", "Terminal", "Launch",
 
 // Take-apart loadouts. Rule from the user: every muzzle points forward; hand weapons hang
 // below a connector on top and attach straight to the hand; pod weapons sit on a connector
-// underneath, on the shoulder. Which weapon is which is inferred from the models (hand
-// weapons lie below their root, pod weapons above it), not read from the game (BACKLOG [ask]).
+// underneath, on the shoulder. Hand/pod classes are from the user's weapon design overview
+// (2026-11-17), which also lists hand and pod weapons that have no web model yet.
 export const HAND_WEAPONS = ["smg", "dmr_index2", "gatling6"];
 export const POD_WEAPONS = ["flak", "mg_gatling3", "missile_homing", "sniper_pod"];
 export const MECH_SLOTS = ["WeaponL", "WeaponR", "BackL", "BackR"] as const;
