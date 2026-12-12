@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import type { Route } from "./+types/game";
+import { Showcase } from "~/components/showcase/showcase";
 import { pageMeta } from "~/meta";
 import { GAME, isLang, pagePath } from "~/site";
 
@@ -25,6 +26,7 @@ export default function Game() {
         <h1>{t("game.name")}</h1>
         <p className="tagline">{t("game.tagline")}</p>
       </header>
+      <Showcase />
       <div className="slot slot-video" role="img" aria-label={t("game.trailerPlaceholder")}>
         {t("game.trailerPlaceholder")}
       </div>

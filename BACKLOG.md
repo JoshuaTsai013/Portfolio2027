@@ -41,6 +41,8 @@ edits it in place.
 - [look] Weapon models for the 3D viewer: 7 hand-modeled weapons, each as `<id>.full.glb` (as in the game, 33-96 KB) and `<id>.base.glb` (hand-made meshes only, no modifiers, for wireframe, 7-23 KB); first binary files in the repo, so approve before they are committed (N7)
 - [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
+- [look] 3D showcase on the game page (branch `3d-viewer`): turntable in a CRT frame, drag to turn, wireframe toggle; stand-in shape until the first GLB is exported, then set `SHOWCASE_MODEL` in `app/components/showcase/config.ts`. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
+
 ### Do outside the repo
 
 - [do] Cloudflare Pages: connect the repo once the first prototype page exists; production branch `production`; build `npm run build`; output `build/client`
@@ -63,7 +65,7 @@ edits it in place.
 - Loop diagram, probably inside a note (source: the game repo's `docs/systems/game-loop.md`)
 - Asset pipeline: KTX2 textures once a textured model is added (the weapons use vertex colour only)
 - Size-budget check per texture and JS chunk, added to `npm run check` (models have theirs in `npm run models`)
-- Install the 3D and animation stack when the first 3D page starts
+- Install the animation stack (GSAP, Lenis) when it is first needed; the 3D stack (three, React Three Fiber, drei) is in since the game-page showcase
 
 ## Later (idea pool)
 
