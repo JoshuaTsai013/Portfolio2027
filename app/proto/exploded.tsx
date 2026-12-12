@@ -4,21 +4,21 @@ import { useGLTF } from "@react-three/drei";
 import { Box3, Group, Mesh, Object3D, Sphere, Vector3 } from "three";
 
 import { Env } from "./env";
-import { BOSS_LOADOUTS, MECH_LOADOUTS, TAKEAPART_STEPS, type Step } from "./list";
+import { BOSS_LOADOUTS, MECH_CHASSIS, MECH_LOADOUTS, TAKEAPART_STEPS, type Step } from "./list";
 import { readProgress } from "./scroll";
 import { SURFACE, weaponSrc } from "./weapon";
 
-// The player mech comes apart in 6 whole pieces: upper body, chassis and its 4 weapons.
-// Weapons follow the user's rule, muzzle forward (+Z, the way the mech faces): hand weapons
-// hang from the hand sockets, pod weapons sit on the back sockets. The boss keeps its
-// real mounts and comes apart part by part. Scrolling swaps loadouts and switches subject.
-const MECH = "/models/mech/player.glb";
+// The player mech (Boxy) comes apart in 6 whole pieces: body, chassis and 4 weapons, and
+// swaps chassis and weapons per loadout. Every socket faces +Z forward, +Y up, so parts go
+// on with zero offset. The boss keeps its real mounts and comes apart part by part.
+const BOXY_BODY = "/models/boxy/body.glb";
+const chassisSrc = (id: string) => `/models/boxy/chassis_${id}.glb`;
 const BOSS = "/models/boss/boss_ht.glb";
 const bossWeaponSrc = (id: string) => `/models/boss/boss_ht_weapons/${id}.glb`;
 
-const MECH_WEAPONS = [...new Set(MECH_LOADOUTS.flatMap((l) => Object.values(l)))];
+const MECH_WEAPONS = [...new Set(MECH_LOADOUTS.flatMap(({ chassis: _, ...w }) => Object.values(w)))];
 const BOSS_WEAPONS = [...new Set(BOSS_LOADOUTS.flatMap((l) => Object.values(l)))];
-const URLS = [MECH, BOSS, ...MECH_WEAPONS.map(weaponSrc), ...BOSS_WEAPONS.map(bossWeaponSrc)];
+const URLS = [BOXY_BODY, ...MECH_CHASSIS.map(chassisSrc), BOSS, ...MECH_WEAPONS.map(weaponSrc), ...BOSS_WEAPONS.map(bossWeaponSrc)];
 
 type Part = { node: Object3D; base: Vector3; offset: Vector3 };
 type Option = { id: string; node: Object3D };
@@ -77,45 +77,57 @@ function build(
 }
 
 const CHASSIS_DROP = 0.2;
-const UPPER_LIFT = 0.35;
+const BODY_LIFT = 0.35;
 
-/** The player mech as 6 pieces: chassis (the whole model), upper body (Waist) and 4 weapons. */
-function buildMech(model: Object3D, options: Record<string, string[]>, weapon: (id: string) => Object3D): Subject {
-  const root = model.clone(true);
-  root.updateMatrixWorld(true);
-  const box = new Box3().setFromObject(root, true);
+/** Boxy as 6 pieces: chassis (swapped per loadout), body, and 4 weapons on the body's sockets. */
+function buildBoxy(
+  body: Object3D,
+  chassis: (id: string) => Object3D,
+  options: Record<string, string[]>,
+  weapon: (id: string) => Object3D,
+): Subject {
+  // Origin of the rig = the chassis's waist socket, where the body sits.
+  const rig = new Group();
+  const chassisGroup = new Group();
+  rig.add(chassisGroup);
+  const chassisOptions: Option[] = MECH_CHASSIS.map((id) => {
+    const model = chassis(id).clone(true);
+    model.updateMatrixWorld(true);
+    const waist = model.getObjectByName("socket_Waist")?.getWorldPosition(new Vector3()) ?? new Vector3();
+    model.position.sub(waist);
+    const node = new Group();
+    node.add(model);
+    chassisGroup.add(node);
+    return { id, node };
+  });
+  const upper = body.clone(true);
+  rig.add(upper);
+
+  // Centre and size on everything at full scale, then hide what each loadout swaps in.
+  rig.updateMatrixWorld(true);
+  const box = new Box3().setFromObject(rig, true);
   const radius = box.getBoundingSphere(new Sphere()).radius || 1;
-  // Measure in model space before the model moves under the centring group.
-  const parts: Part[] = [{ node: root, base: root.position.clone(), offset: new Vector3(0, -CHASSIS_DROP, 0) }];
-  const waist = root.getObjectByName("Waist");
-  if (waist?.parent) {
-    const from = waist.getWorldPosition(new Vector3());
-    const to = from.clone().add(new Vector3(0, CHASSIS_DROP + UPPER_LIFT, 0));
-    const parent = waist.parent;
-    parts.push({ node: waist, base: waist.position.clone(), offset: parent.worldToLocal(to).sub(parent.worldToLocal(from)) });
-  }
-  // Mount points: the model's sockets. Only their positions are used; each weapon keeps the
-  // mech's own axes (muzzle forward, +Y up), since the arms hang down in the rest pose.
-  const mounts = Object.keys(options).map(
-    (slot) => [slot, root.getObjectByName(`socket_${slot}`)?.getWorldPosition(new Vector3())] as const,
-  );
-
-  const body = new Group();
-  body.position.copy(box.getCenter(new Vector3())).negate();
-  body.add(root);
+  rig.position.copy(box.getCenter(new Vector3())).negate();
   const holder = new Group();
-  holder.add(body);
+  holder.add(rig);
   holder.scale.setScalar(0.85 / radius);
+  for (const o of chassisOptions) {
+    o.node.scale.setScalar(0.0001);
+    o.node.visible = false;
+  }
 
-  const slots: Subject["slots"] = [];
-  for (const [slot, at] of mounts) {
-    if (!at) continue;
-    const ids = options[slot];
-    const side = Math.sign(at.x) || 1;
-    const pod = slot.startsWith("Back");
+  const parts: Part[] = [
+    { node: chassisGroup, base: new Vector3(), offset: new Vector3(0, -CHASSIS_DROP, 0) },
+    { node: upper, base: upper.position.clone(), offset: new Vector3(0, BODY_LIFT, 0) },
+  ];
+  const slots: Subject["slots"] = [{ slot: "chassis", options: chassisOptions }];
+  for (const [slot, ids] of Object.entries(options)) {
+    if (slot === "chassis") continue;
+    const socket = upper.getObjectByName(`socket_${slot}`);
+    if (!socket) continue;
+    const side = Math.sign(socket.getWorldPosition(new Vector3()).x) || 1;
     const wrapper = new Group();
-    wrapper.position.copy(at);
-    body.add(wrapper);
+    socket.add(wrapper);
     const list = ids.map((id) => {
       const node = weapon(id).clone(true);
       node.scale.setScalar(0.0001);
@@ -124,8 +136,8 @@ function buildMech(model: Object3D, options: Record<string, string[]>, weapon: (
       return { id, node };
     });
     slots.push({ slot, options: list });
-    const offset = pod ? new Vector3(side * 0.3, UPPER_LIFT + 0.45, -0.1) : new Vector3(side * 0.5, 0.05, 0.3);
-    parts.push({ node: wrapper, base: wrapper.position.clone(), offset });
+    const offset = slot.startsWith("Back") ? new Vector3(side * 0.3, 0.45, -0.1) : new Vector3(side * 0.5, -0.05, 0.3);
+    parts.push({ node: wrapper, base: new Vector3(), offset });
   }
   return { holder, slots, parts };
 }
@@ -166,7 +178,12 @@ function TakeApart() {
       return copy;
     };
     return {
-      mech: buildMech(byUrl.get(MECH)!, optionsFor(MECH_LOADOUTS), mechWeapon),
+      mech: buildBoxy(
+        byUrl.get(BOXY_BODY)!,
+        (id) => byUrl.get(chassisSrc(id))!,
+        optionsFor(MECH_LOADOUTS),
+        mechWeapon,
+      ),
       boss: build(byUrl.get(BOSS)!, (s) => `hp_${s}`, optionsFor(BOSS_LOADOUTS), (id) => byUrl.get(bossWeaponSrc(id))!),
     };
   }, [gltfs]);

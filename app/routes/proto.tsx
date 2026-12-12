@@ -20,7 +20,7 @@ export function meta({ params }: Route.MetaArgs) {
 const TODO = "這段的介紹文字待寫。";
 const SYSTEM = "這個系統的介紹待寫。";
 
-const MECH_STEP = ["拆開：機體部件和 4 個武器位", "拆開時換一組武器", "組回去：第 2 組", "直接換成第 3 組"];
+const MECH_STEP = ["拆開：機體、底盤和 4 把武器", "拆開時換底盤和武器", "組回去：第 2 組", "直接換成第 3 組"];
 const BOSS_STEP = ["Boss：第 1 組掛載", "拆開 Boss", "換一組掛載", "組回去：第 2 組"];
 const list = (l: Record<string, string>) => Object.entries(l).map(([slot, id]) => `${slot}: ${id}`).join("、");
 

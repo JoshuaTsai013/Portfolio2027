@@ -31,12 +31,14 @@ export const HANGAR_STOPS = ["Rack1", "Upgrade", "Plugin", "Terminal", "Launch",
 // (2026-11-17), which also lists hand and pod weapons that have no web model yet.
 export const HAND_WEAPONS = ["smg", "dmr_index2", "gatling6"];
 export const POD_WEAPONS = ["flak", "mg_gatling3", "missile_homing", "sniper_pod"];
-export const MECH_SLOTS = ["WeaponL", "WeaponR", "BackL", "BackR"] as const;
+// The mech is Boxy: one body (boxy/body.glb) on one of three chassis (boxy/chassis_<id>.glb).
+export const MECH_CHASSIS = ["legs", "track_a", "track_b"] as const;
+export const MECH_SLOTS = ["chassis", "WeaponL", "WeaponR", "BackL", "BackR"] as const;
 export type MechSlot = (typeof MECH_SLOTS)[number];
 export const MECH_LOADOUTS: Record<MechSlot, string>[] = [
-  { WeaponL: "gatling6", WeaponR: "dmr_index2", BackL: "missile_homing", BackR: "sniper_pod" },
-  { WeaponL: "smg", WeaponR: "gatling6", BackL: "flak", BackR: "mg_gatling3" },
-  { WeaponL: "dmr_index2", WeaponR: "smg", BackL: "missile_homing", BackR: "missile_homing" },
+  { chassis: "legs", WeaponL: "gatling6", WeaponR: "dmr_index2", BackL: "missile_homing", BackR: "sniper_pod" },
+  { chassis: "track_a", WeaponL: "smg", WeaponR: "gatling6", BackL: "flak", BackR: "mg_gatling3" },
+  { chassis: "track_b", WeaponL: "dmr_index2", WeaponR: "smg", BackL: "missile_homing", BackR: "missile_homing" },
 ];
 
 // Boss mounts: hp_<slot> in boss_ht.glb; each weapon package lists the slots it fits.
