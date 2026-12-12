@@ -6,6 +6,7 @@ import { Vector3 } from "three";
 import { Env } from "./env";
 import { HANGAR_STOPS } from "./list";
 import { readProgress, settle } from "./scroll";
+import { applyGameMaterials } from "./materials";
 
 // The real hangar (hangar.glb). Its anchors give each system's camera spot (cam_<id>) and
 // what to look at (interact_<id>); the tour flies between them in an arc over the floor.
@@ -23,7 +24,8 @@ const lookNow = OVERVIEW.look.clone();
 function Tour() {
   const [hangar, mech] = useGLTF([HANGAR, MECH]);
   const { stops, squad } = useMemo(() => {
-    const scene = hangar.scene;
+    const scene = applyGameMaterials(hangar.scene);
+    applyGameMaterials(mech.scene);
     scene.updateMatrixWorld(true);
     const at = (name: string) => scene.getObjectByName(name)?.getWorldPosition(new Vector3());
     const list: Stop[] = [OVERVIEW];

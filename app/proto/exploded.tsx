@@ -6,7 +6,8 @@ import { Box3, Group, Mesh, Object3D, Sphere, Vector3 } from "three";
 import { Env } from "./env";
 import { BOSS_LOADOUTS, MECH_CHASSIS, MECH_LOADOUTS, TAKEAPART_STEPS, type Step } from "./list";
 import { readProgress } from "./scroll";
-import { SURFACE, weaponSrc } from "./weapon";
+import { applyGameMaterials } from "./materials";
+import { weaponSrc } from "./weapon";
 
 // The player mech (Boxy) comes apart in 6 whole pieces: body, chassis and 4 weapons, and
 // swaps chassis and weapons per loadout. Every socket faces +Z forward, +Y up, so parts go
@@ -169,14 +170,8 @@ function pose(subject: Subject, loadout: Record<string, string>, presence: numbe
 function TakeApart() {
   const gltfs = useGLTF(URLS);
   const { mech, boss } = useMemo(() => {
-    const byUrl = new Map(URLS.map((url, i) => [url, gltfs[i].scene]));
-    const mechWeapon = (id: string) => {
-      const copy = byUrl.get(weaponSrc(id))!.clone(true);
-      copy.traverse((c) => {
-        if (c instanceof Mesh) c.material = SURFACE;
-      });
-      return copy;
-    };
+    const byUrl = new Map(URLS.map((url, i) => [url, applyGameMaterials(gltfs[i].scene)]));
+    const mechWeapon = (id: string) => byUrl.get(weaponSrc(id))!;
     return {
       mech: buildBoxy(
         byUrl.get(BOXY_BODY)!,

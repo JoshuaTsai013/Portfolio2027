@@ -1,9 +1,8 @@
 import { useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
-import { Box3, Group, Mesh, MeshStandardMaterial, Sphere, Vector3 } from "three";
+import { Box3, Group, Sphere, Vector3 } from "three";
 
-// Neutral surface: the GLBs' vertex colours are shader data, not paint (BACKLOG [ask]).
-export const SURFACE = new MeshStandardMaterial({ color: "#b9b2a4", metalness: 0.2, roughness: 0.55 });
+import { applyGameMaterials } from "./materials";
 
 export const weaponSrc = (id: string) => `/models/weapons/${id}.full.glb`;
 
@@ -16,9 +15,7 @@ export function useWeapon(id: string): Group {
     const box = new Box3().setFromObject(root, true);
     const radius = box.getBoundingSphere(new Sphere()).radius || 1;
     root.position.sub(box.getCenter(new Vector3()));
-    root.traverse((child) => {
-      if (child instanceof Mesh) child.material = SURFACE;
-    });
+    applyGameMaterials(root);
     const holder = new Group();
     holder.add(root);
     holder.scale.setScalar(1 / radius);
