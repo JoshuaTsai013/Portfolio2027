@@ -39,6 +39,8 @@ edits it in place.
 
 - [look] About `/zh-tw/about/` and at a glance `/zh-tw/at-a-glance/` (and `/en/`), desktop + mobile + print preview: the six skill rows and their wording, the evidence links (feature anchors `#feature-<id>` on the game page)
 
+- [look] 3D showcase on the game page (branch `3d-viewer`): turntable in a CRT frame, drag to turn, wireframe toggle; stand-in shape until the first GLB is exported, then set `SHOWCASE_MODEL` in `app/components/showcase/config.ts`. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
+
 ### Do outside the repo
 
 - [do] Cloudflare Pages: connect the repo once the first prototype page exists; production branch `production`; build `npm run build`; output `build/client`
@@ -61,7 +63,7 @@ edits it in place.
 - Loop diagram, probably inside a note (source: the game repo's `docs/systems/game-loop.md`)
 - Asset pipeline: gltf-transform (Meshopt + KTX2) reading source assets via `tools/local.config.json`
 - Size-budget check per model, texture and JS chunk, added to `npm run check`
-- Install the 3D and animation stack when the first 3D page starts
+- Install the animation stack (GSAP, Lenis) when it is first needed; the 3D stack (three, React Three Fiber, drei) is in since the game-page showcase
 
 ## Later (idea pool)
 

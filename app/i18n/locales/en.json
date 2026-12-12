@@ -91,6 +91,14 @@
         "body": "A hand-drawn post-process over the whole screen: ink outlines on every edge, surfaces flattened into painted colour, then CRT scanlines on top. The interface is a 1980s amber terminal.",
         "media": "Footage: the same shot with the look switched on and off"
       }
+    },
+    "showcase": {
+      "label": "3D model viewer",
+      "loading": "Loading the 3D view…",
+      "off": "The 3D view is off on this device.",
+      "hint": "Drag to turn, pinch or scroll to zoom.",
+      "standIn": "Stand-in shape: the real model goes here once it is exported.",
+      "wireframe": "Wireframe"
     }
   },
   "notes": {

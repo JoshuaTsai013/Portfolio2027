@@ -287,6 +287,56 @@ main {
   margin-bottom: 1.5rem;
 }
 
+/* Game page 3D showcase: the canvas fills a CRT frame; the scanline overlay stays on top
+   but lets pointer events through (.slot::after has pointer-events: none). */
+.showcase {
+  margin-block: 1.5rem 2rem;
+}
+.slot-model {
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  padding: 0;
+}
+@media (min-width: 48rem) {
+  .slot-model {
+    aspect-ratio: 16 / 9;
+  }
+}
+.showcase-canvas {
+  position: absolute !important;
+  inset: 0;
+  touch-action: none;
+}
+.showcase-status {
+  margin: 0;
+  padding: var(--gap);
+}
+.showcase-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.showcase-bar .label {
+  margin: 0;
+}
+.showcase-bar button {
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--paper-deep);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.showcase-bar button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--paper);
+}
+
 .more {
   margin-top: 2.5rem;
 }
@@ -343,6 +393,7 @@ main {
   .site-header nav,
   .lang-switch,
   .lang-banner,
+  .showcase,
   .skip-link {
     display: none;
   }
