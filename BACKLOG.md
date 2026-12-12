@@ -38,7 +38,6 @@ edits it in place.
 - [look] Game page `/zh-tw/co-op-game/` and notes `/zh-tw/co-op-game/notes/` (and `/en/`), desktop + mobile: the Field Manual look (variables at the top of `app/app.css`), the feature copy (keep all 9 blocks or cut to about 6?), the tagline, and the note wording
 
 - [look] About `/zh-tw/about/` and at a glance `/zh-tw/at-a-glance/` (and `/en/`), desktop + mobile + print preview: the six skill rows and their wording, the evidence links (feature anchors `#feature-<id>` on the game page)
-- [look] Weapon models for the 3D viewer: 7 hand-modeled weapons, each as `<id>.full.glb` (as in the game, 33-96 KB) and `<id>.base.glb` (hand-made meshes only, no modifiers, for wireframe, 7-23 KB); first binary files in the repo, so approve before they are committed (N7)
 - [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
 - [look] 3D showcase on the game page (branch `3d-viewer`): turntable in a CRT frame, drag to turn, wireframe toggle; stand-in shape until the first GLB is exported, then set `SHOWCASE_MODEL` in `app/components/showcase/config.ts`. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
@@ -78,6 +77,7 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-12 Weapon GLBs committed: `public/models/weapons/`, 7 weapons x (`full`, `base`), 455 KB in all, approved by the user (N7)
 - 12-12 Weapon model pipeline: `npm run models` exports the 7 hand-modeled weapons from the Blender source (read-only, never saved) to Meshopt GLB; budget 150 KB per file, 1.5 MB total; strips all custom properties
 - 12-04 Site restructured game first: `/co-op-game/` game page (tagline, 9 feature blocks, media slots), `/co-op-game/notes/` with 4 first-person notes; role pages and `/skyfall/design/` removed; CLAUDE.md site map updated
 - 12-03 Visual direction "Field Manual": paper and ink, amber only for labels and numbers, CRT frames around media
