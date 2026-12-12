@@ -84,7 +84,7 @@
         }
       },
       "budget": {
-        "fileKB": 400,
+        "fileKB": 450,
         "triangles": 30000
       },
       "body_file": "body.glb",
@@ -116,7 +116,7 @@
         }
       },
       "budget": {
-        "fileKB": 400,
+        "fileKB": 450,
         "triangles": 30000
       },
       "socket_turn": {
@@ -147,7 +147,7 @@
         }
       },
       "budget": {
-        "fileKB": 400,
+        "fileKB": 450,
         "triangles": 30000
       },
       "socket_turn": {

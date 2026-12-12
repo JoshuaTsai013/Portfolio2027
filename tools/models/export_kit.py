@@ -15,8 +15,10 @@
 #     moving nodes.
 #   - Collision shells, trigger volumes and anything hidden from render are left out.
 #   - Empties (mounts, muzzles, yaw/pitch stages, camera and stand anchors) are kept as nodes.
-#   - No vertex colours: in these files they are data channels for the game's shaders (wear
-#     masks), not paint. No textures, no UVs: materials go out as flat colour factors.
+#   - The vertex mask "Col" goes out as the numbers the game's shader reads (a layer mask for
+#     HDRP Layered Lit, not paint; see docs/game-materials.md). build-models.mjs renames it
+#     from COLOR_0 to _MASK so no viewer multiplies it into the colour. No textures, no UVs:
+#     materials go out as flat colour factors.
 #   - Custom properties are never exported: the files' properties hold local paths.
 import json
 import math
@@ -100,7 +102,38 @@ def triangles(objs):
     return sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs if o.type == "MESH")
 
 
+MASK_ATTR = "Col"
+
+
+def mask_as_read(objs):
+    """Make each mesh's mask attribute hold the numbers Unity reads, and make it the active
+    colour so the exporter writes it. The mech, weapon and boss kits paint FLOAT_COLOR and
+    export it LINEAR: stored number == read number, nothing to do. The hub kit paints
+    BYTE_COLOR and its FBX goes out sRGB, so Unity reads the stored (sRGB-encoded) byte; the
+    glTF exporter would decode it to linear instead. Copy the stored values into a FLOAT_COLOR
+    attribute so glTF carries the same number the game reads."""
+    for o in objs:
+        if o.type != "MESH":
+            continue
+        me = o.data
+        lay = me.color_attributes.get(MASK_ATTR)
+        if lay is None:
+            continue
+        if lay.data_type == "BYTE_COLOR":
+            values = [tuple(d.color_srgb) for d in lay.data]
+            domain = lay.domain
+            me.color_attributes.remove(lay)
+            lay = me.color_attributes.new(MASK_ATTR, "FLOAT_COLOR", domain)
+            for d, v in zip(lay.data, values):
+                d.color = v
+        # Both: meshes built from bmesh (the per-bone parts) start with no render colour, and
+        # the exporter then writes plain white.
+        me.color_attributes.active_color = lay
+        me.color_attributes.render_color_index = me.color_attributes.active_color_index
+
+
 def export(objs, path):
+    mask_as_read(objs)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.hide_set(False)
@@ -123,7 +156,7 @@ def export(objs, path):
         export_lights=False,
         export_materials="EXPORT",
         export_image_format="NONE",
-        export_vertex_color="NONE",
+        export_vertex_color="ACTIVE",
         export_texcoords=False,
         export_normals=True,
         export_tangents=False,

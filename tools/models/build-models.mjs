@@ -13,7 +13,7 @@
 //   hangar, mech, boxy_*, boss  kit-built models (assets.json, export_kit.py)
 //
 // Optimisation: dedup, prune, weld, then Meshopt compression (EXT_meshopt_compression, with
-// quantisation). No textures.
+// quantisation). No textures. The game's vertex mask ships as _MASK (see optimise()).
 // Fails if a file breaks its budget, or the weapons break their total.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -71,7 +71,21 @@ const rows = [];
 // Optimise one raw GLB into public/models/<rel>. setExtras(root, node) may add extras back.
 async function optimise(rawFile, rel, budget, setExtras) {
   const doc = await io.read(rawFile);
-  await doc.transform(dedup(), prune({ keepLeaves: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: "medium" }));
+  // The vertex colours are the game's layer mask (docs/game-materials.md), not paint. Shipped as
+  // COLOR_0, every glTF viewer (three.js included) would multiply them into the colour, so they
+  // go out as the custom attribute _MASK (three.js: geometry.attributes._mask).
+  for (const mesh of doc.getRoot().listMeshes())
+    for (const prim of mesh.listPrimitives()) {
+      const color = prim.getAttribute("COLOR_0");
+      if (color) prim.setAttribute("_MASK", color).setAttribute("COLOR_0", null);
+    }
+  // quantizeGeneric 8: _MASK is a 0-1 mask, 8 bits like the colour channel it was (default 12).
+  await doc.transform(
+    dedup(),
+    prune({ keepLeaves: true }),
+    weld(),
+    meshopt({ encoder: MeshoptEncoder, level: "medium", quantizeGeneric: 8 }),
+  );
   const root = doc.getRoot();
   root.getAsset().generator = "portfolio2027 tools/models";
   // Nothing from the .blend's custom properties may ship (they hold local paths).
