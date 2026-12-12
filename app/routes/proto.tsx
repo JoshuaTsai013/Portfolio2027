@@ -1,6 +1,15 @@
 import type { Route } from "./+types/proto";
 import { NotFound } from "~/components/not-found";
-import { EXPLODED_WEAPON, HANGAR_WEAPONS, isProto, PROTO_TITLE, TURNTABLE_WEAPONS, type Proto } from "~/proto/list";
+import {
+  BOSS_LOADOUTS,
+  HANGAR_STOPS,
+  isProto,
+  MECH_LOADOUTS,
+  PROTO_TITLE,
+  TAKEAPART_STEPS,
+  TURNTABLE_WEAPONS,
+  type Proto,
+} from "~/proto/list";
 import { ProtoPage, type Section } from "~/proto/page";
 
 export function meta({ params }: Route.MetaArgs) {
@@ -9,19 +18,19 @@ export function meta({ params }: Route.MetaArgs) {
 }
 
 const TODO = "這段的介紹文字待寫。";
+const SYSTEM = "這個系統的介紹待寫。";
+
+const MECH_STEP = ["拆開：機體部件和 4 個武器位", "拆開時換一組武器", "組回去：第 2 組", "直接換成第 3 組"];
+const BOSS_STEP = ["Boss：第 1 組掛載", "拆開 Boss", "換一組掛載", "組回去：第 2 組"];
+const list = (l: Record<string, string>) => Object.entries(l).map(([slot, id]) => `${slot}: ${id}`).join("、");
 
 const SECTIONS: Record<Proto, Section[]> = {
-  hangar: [
-    ...HANGAR_WEAPONS.map((id, i) => ({ label: `展示位 ${i + 1}`, title: id, body: TODO })),
-    { label: "盡頭", title: "回頭看整條機庫", body: "最後一段可以接到遊戲頁或作品列表。" },
-  ],
-  exploded: [
-    { label: "第 1 段", title: `組好的 ${EXPLODED_WEAPON}`, body: TODO },
-    { label: "第 2 段", title: "零件開始散開", body: TODO },
-    { label: "第 3 段", title: "全部散開", body: "每散開一層，可以介紹一項。" },
-    { label: "第 4 段", title: "開始組回去", body: TODO },
-    { label: "第 5 段", title: "組回原樣", body: TODO },
-  ],
+  hangar: HANGAR_STOPS.map((id, i) => ({ label: `第 ${i + 1} 站`, title: id, body: SYSTEM })),
+  exploded: TAKEAPART_STEPS.map((step, i) => {
+    const loadout = step.subject === "mech" ? MECH_LOADOUTS[step.loadout] : BOSS_LOADOUTS[step.loadout];
+    const title = step.subject === "mech" ? MECH_STEP[i] : BOSS_STEP[i - MECH_STEP.length];
+    return { label: step.subject === "mech" ? "玩家機甲" : "Boss", title, body: `${list(loadout)}。${TODO}` };
+  }),
   turntable: TURNTABLE_WEAPONS.map((id, i) => ({ label: `第 ${i + 1} 把`, title: id, body: TODO })),
 };
 

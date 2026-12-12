@@ -42,6 +42,9 @@ edits it in place.
 
 - [look] 3D showcase on the game page: the 7 weapons (`full` files) on a turntable in a CRT frame, a weapon picker, drag to turn, wireframe toggle. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
 - Direction from the scroll prototypes (user, 2026-12-13): keep the hangar camera and the take-apart/rebuild; one weapon per section felt fragmented. Hangar camera: a guided tour of the game's systems inside the hangar model. Take-apart/rebuild: show how the player's 4 weapons and the chassis combine, and the boss's weapon combinations. The real models are now in `public/models/` on `dev` (`hangar/`, `mech/`, `boss/`); prototypes stay at `/proto/` until they use them
+- [look] `/proto/hangar/` and `/proto/exploded/` on `dev` now use the real models: the tour flies between the hangar's `cam_<id>` / `interact_<id>` anchors (8 stops, the player mech on the four squad stands); the take-apart page swaps loadouts on the mech's 4 sockets and the boss's 6 mounts. Check on a phone: frame rate in the hangar (about 76k triangles, 258 meshes), and the mech's arm weapons, which point down in the rest pose
+- [ask] Hangar tour text: what each stop (Rack, Upgrade, Plugin, Terminal, Launch, Fab, Workshop, Table) is in the game, in your words; the prototype only shows the anchor names
+- [ask] Which player weapons fit which mech socket (arms `WeaponL/R`, back `BackL/R`); the prototype's three loadouts are guesses
 - [ask] Weapon colours on the site: the GLBs' vertex colours are data channels for the game's shaders (red = barrels and fittings, blue = a 0-1 gradient), not paint, so the viewer shows a neutral grey. What do the channels mean in the game, and should the site show the in-game look (then it needs the game's colours or a matching material)?
 - [ask] Weapon display names for the showcase picker (it shows the game's weapon ids for now), in both languages
 
