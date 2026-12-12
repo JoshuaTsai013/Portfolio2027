@@ -45,7 +45,8 @@ edits it in place.
 - [look] `/proto/hangar/` and `/proto/exploded/` on `dev` now use the real models: the tour flies between the hangar's `cam_<id>` / `interact_<id>` anchors (8 stops, the player mech on the four squad stands); the take-apart page swaps loadouts on the mech's 4 sockets and the boss's 6 mounts. Check on a phone: frame rate in the hangar (about 76k triangles, 258 meshes), and the mech's arm weapons, which point down in the rest pose
 - [ask] Hangar tour text: what each stop (Rack, Upgrade, Plugin, Terminal, Launch, Fab, Workshop, Table) is in the game, in your words; the prototype only shows the anchor names
 - [todo] `/proto/exploded/`: show the new player mech model Boxy and swap its three chassis the way the weapons swap, once the PC session exports it to `dev`. Pods sit on `socket_BackL/R` (the user's answer, 2026-12-12); hand/pod classes and the mount contract (+Z muzzle, +Y up, origin at the mount face) come from the user's weapon design overview
-- [ask] Weapon colours on the site: the GLBs' vertex colours are data channels for the game's shaders (red = barrels and fittings, blue = a 0-1 gradient), not paint, so the viewer shows a neutral grey. What do the channels mean in the game, and should the site show the in-game look (then it needs the game's colours or a matching material)?
+- [todo] In-game look on the site (user, 2026-12-13: rebuild the game's shader in three.js): the mask meaning, the blend and every layer's colour, metallic and smoothness are in `docs/game-materials.md`; all GLBs carry the game's vertex mask as `_MASK` (three.js `geometry.attributes._mask`). Next: write the shader and use it in the prototypes
+- [ask] `MAT_HubConcrete` in the game saves no settings in its material file, so with shader defaults it shows no grime; check in the Unity editor whether that is the intended look (`docs/game-materials.md`, open questions)
 - [ask] Weapon display names for the showcase picker (it shows the game's weapon ids for now), in both languages
 
 ### Do outside the repo
@@ -87,6 +88,7 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-13 Game material notes `docs/game-materials.md`; all GLBs re-exported with the vertex mask as `_MASK` (3.45 MB in all, was 2.75: hangar 1.15 MB, boss 177 KB, current mech 219 KB, Boxy 173-402 KB per file; weapons unchanged)
 - 12-13 Boxy models for the chassis swap: `boxy/body.glb` (body, arms, back pods; 235 KB) and one file per chassis, `chassis_legs.glb` (146 KB), `chassis_track_a.glb` (heavy tracks, 327 KB), `chassis_track_b.glb` (light tracks, 337 KB); the body goes under a chassis's `socket_Waist` with zero offset. Weapon sockets on both player mechs are now turned so a weapon GLB also goes on with zero offset (the first export needed a 90-degree turn)
 - 12-13 Game models for the hangar tour and take-apart pages: `hangar/hangar.glb` (warehouse hub without the range, 781 KB), `mech/player.glb` (current player mech, rigid parts per bone, 147 KB), `boss/boss_ht.glb` + 10 weapon packages in `boss/boss_ht_weapons/` (BossHT, 326 KB in all); `npm run models` now covers them via `assets.json` + `export_kit.py`
 - 12-12 Weapon GLBs committed: `public/models/weapons/`, 7 weapons x (`full`, `base`), 455 KB in all, approved by the user (N7)
