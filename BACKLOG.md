@@ -41,7 +41,7 @@ edits it in place.
 - [ask] Weapon viewer wording: parts named `*_trim` / `*_fitting` were added by a Blender kit after the hand modeling (marked `extras.generated` in the GLB); decide how the viewer shows them (hidden, tinted, or labelled) and the caption
 
 - [look] 3D showcase on the game page: the 7 weapons (`full` files) on a turntable in a CRT frame, a weapon picker, drag to turn, wireframe toggle. Check on a phone and a low-end device (WebGL2 missing or 2 GB memory or less gets the static frame)
-- Direction from the scroll prototypes (user, 2026-12-13): keep the hangar camera and the take-apart/rebuild; one weapon per section felt fragmented. Hangar camera: a guided tour of the game's systems inside the hangar model. Take-apart/rebuild: show how the player's 4 weapons and the chassis combine, and the boss's weapon combinations. Trying these needs real models exported from the PC (hangar, chassis, boss); prototypes stay at `/proto/` on `dev` until then
+- Direction from the scroll prototypes (user, 2026-12-13): keep the hangar camera and the take-apart/rebuild; one weapon per section felt fragmented. Hangar camera: a guided tour of the game's systems inside the hangar model. Take-apart/rebuild: show how the player's 4 weapons and the chassis combine, and the boss's weapon combinations. The real models are now in `public/models/` on `dev` (`hangar/`, `mech/`, `boss/`); prototypes stay at `/proto/` until they use them
 - [ask] Weapon colours on the site: the GLBs' vertex colours are data channels for the game's shaders (red = barrels and fittings, blue = a 0-1 gradient), not paint, so the viewer shows a neutral grey. What do the channels mean in the game, and should the site show the in-game look (then it needs the game's colours or a matching material)?
 - [ask] Weapon display names for the showcase picker (it shows the game's weapon ids for now), in both languages
 
@@ -58,6 +58,9 @@ edits it in place.
 ### Known small bugs / tech debt
 
 -
+
+- [ask] Wording for the hangar, player mech and boss models: unlike the 7 hand-modeled weapons, they were built by Blender kit scripts (`hub_kit`, `mech_kit`, `boss_kit`), with some hand edits (the hangar's stairs, collision and rack clamps). How should the site credit them?
+- [look] Boss mount `hp_FrontL` is tilted about 66 degrees in the source, so the weapon on it sits tilted when attached the in-game way (zero offset under the mount); check it against the game before the take-apart page relies on it
 
 ## Next batch (planned, your pick)
 
@@ -80,6 +83,7 @@ edits it in place.
 
 ## Done (cleared on each release tag)
 
+- 12-13 Game models for the hangar tour and take-apart pages: `hangar/hangar.glb` (warehouse hub without the range, 781 KB), `mech/player.glb` (current player mech, rigid parts per bone, 147 KB), `boss/boss_ht.glb` + 10 weapon packages in `boss/boss_ht_weapons/` (BossHT, 326 KB in all); `npm run models` now covers them via `assets.json` + `export_kit.py`
 - 12-12 Weapon GLBs committed: `public/models/weapons/`, 7 weapons x (`full`, `base`), 455 KB in all, approved by the user (N7)
 - 12-12 Weapon model pipeline: `npm run models` exports the 7 hand-modeled weapons from the Blender source (read-only, never saved) to Meshopt GLB; budget 150 KB per file, 1.5 MB total; strips all custom properties
 - 12-04 Site restructured game first: `/co-op-game/` game page (tagline, 9 feature blocks, media slots), `/co-op-game/notes/` with 4 first-person notes; role pages and `/skyfall/design/` removed; CLAUDE.md site map updated
